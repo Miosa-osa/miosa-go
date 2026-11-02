@@ -178,3 +178,21 @@ func TestPostConnectionErrorIsNotRetriedButGetIs(t *testing.T) {
 		t.Errorf("GET was sent %d times, want 3", got)
 	}
 }
+
+func TestClientIDHeaderNamesTheSDKUnlessTheUserAgentIsReplaced(t *testing.T) {
+	client, rec := newFixedClient(t, 200, map[string]interface{}{})
+	if _, err := client.Whoami(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if id := rec.Last(t).Header.Get(miosa.HeaderClientID); !strings.HasPrefix(id, "miosa-go/") {
+		t.Errorf("client id = %q", id)
+	}
+
+	client, rec = newFixedClient(t, 200, map[string]interface{}{}, miosa.WithUserAgentOverride("acme/1"))
+	if _, err := client.Whoami(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if id := rec.Last(t).Header.Get(miosa.HeaderClientID); id != "" {
+		t.Errorf("client id = %q, want none for a replaced User-Agent", id)
+	}
+}

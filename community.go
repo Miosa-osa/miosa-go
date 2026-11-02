@@ -1,6 +1,9 @@
 package miosa
 
-import "context"
+import (
+	"context"
+	"errors"
+)
 
 // CommunityService provides the public template and agent catalog with install
 // and rate operations. Routes live under /api/v1/community/.
@@ -37,25 +40,23 @@ func (s *CommunityService) GetTemplate(ctx context.Context, templateID string) (
 }
 
 // InstallTemplate installs a community template into the caller's tenant.
+//
+// Deprecated: the server removed POST /community/templates/{id}/install (it only
+// answered 501; no catalog app has a deployable template yet). This method now
+// always returns an error without calling the API; it is kept so existing
+// callers still compile and will be removed in the next major version.
 func (s *CommunityService) InstallTemplate(ctx context.Context, templateID string, opts map[string]interface{}) (map[string]interface{}, error) {
-	var out map[string]interface{}
-	if err := s.client.postJSON(ctx, "/community/templates/"+templateID+"/install", opts, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return nil, errors.New("miosa: InstallTemplate was removed: the server no longer has POST /community/templates/{id}/install")
 }
 
 // RateTemplate rates a community template (1–5).
+//
+// Deprecated: the server removed POST /community/templates/{id}/rate (it only
+// answered 501 and nothing reads ratings). This method now always returns an error without calling
+// the API; it is kept so existing callers still compile and will be removed in
+// the next major version.
 func (s *CommunityService) RateTemplate(ctx context.Context, templateID string, rating int, opts map[string]interface{}) (map[string]interface{}, error) {
-	body := map[string]interface{}{"rating": rating}
-	for k, v := range opts {
-		body[k] = v
-	}
-	var out map[string]interface{}
-	if err := s.client.postJSON(ctx, "/community/templates/"+templateID+"/rate", body, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return nil, errors.New("miosa: RateTemplate was removed: the server no longer has POST /community/templates/{id}/rate")
 }
 
 func (s *CommunityService) getList(ctx context.Context, path string) ([]map[string]interface{}, error) {

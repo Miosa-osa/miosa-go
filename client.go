@@ -22,7 +22,7 @@ const (
 	defaultBaseURL    = "https://api.miosa.ai/api/v1"
 	defaultTimeout    = 60 * time.Second
 	defaultMaxRetries = 3
-	sdkVersion        = "2.2.0"
+	sdkVersion        = "2.3.0" // x-release-please-version
 	// maxRetryHint is the longest server retry hint the client waits out
 	// itself. Longer hints are returned to the caller as the error.
 	maxRetryHint = 30 * time.Second
@@ -74,6 +74,7 @@ type Client struct {
 	// Services - populated by NewClient.
 	Computers           *ComputersService
 	Sandboxes           *SandboxesService
+	SSH                 *SSHService
 	Bulk                *BulkService
 	SharedLinks         *SharedLinksService
 	Domains             *DomainsService
@@ -100,6 +101,7 @@ type Client struct {
 	ApiKeys             *ApiKeysService
 	Tenant              *TenantService
 	Regions             *RegionsService
+	Runtimes            *RuntimesService
 	Settings            *SettingsService
 	Dashboard           *DashboardService
 	Analytics           *AnalyticsService
@@ -230,6 +232,7 @@ func (c *Client) wire() {
 	c.Computers = &ComputersService{client: c}
 	c.Sandboxes = &SandboxesService{client: c, Batches: &SandboxBatchesService{client: c}}
 	c.Bulk = &BulkService{client: c}
+	c.SSH = &SSHService{client: c}
 	c.SharedLinks = &SharedLinksService{client: c}
 	c.Domains = &DomainsService{client: c}
 	c.SandboxSpend = &SandboxSpendService{client: c}
@@ -254,6 +257,7 @@ func (c *Client) wire() {
 	c.DockerDeploy = &DockerDeployService{client: c}
 	c.Tenant = &TenantService{client: c}
 	c.Regions = &RegionsService{client: c}
+	c.Runtimes = &RuntimesService{client: c}
 	c.Settings = &SettingsService{client: c}
 	c.Dashboard = &DashboardService{client: c}
 	c.Analytics = &AnalyticsService{client: c}

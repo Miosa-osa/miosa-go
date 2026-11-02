@@ -6,15 +6,18 @@ import (
 	"net/url"
 )
 
-// MaxSSHCertificateTTLSeconds is the longest certificate lifetime the API signs.
+// MaxSSHCertificateTTLSeconds is the longest certificate lifetime the API signs
+// by default. An organization can raise its own limit up to
+// AbsoluteMaxSSHCertificateTTLSeconds (see SSHService.SetSettings); the API
+// refuses a request above the effective limit with 422 INVALID_TTL.
 const MaxSSHCertificateTTLSeconds = 3600
 
 // SSHCertificateInput asks for a short-lived SSH certificate for one sandbox.
 type SSHCertificateInput struct {
 	// PublicKey is the OpenSSH ed25519, ecdsa or rsa public key to sign.
 	PublicKey string `json:"public_key"`
-	// TTLSeconds is the lifetime, 1 to 3600; zero uses the API default
-	// (15 minutes).
+	// TTLSeconds is the lifetime, 1 to the organization's limit (3600 unless it
+	// raised it, 43200 at most); zero uses the effective default (15 minutes).
 	TTLSeconds int `json:"ttl_seconds,omitempty"`
 }
 
@@ -35,6 +38,12 @@ type SSHCertificate struct {
 	SandboxID   string `json:"sandbox_id"`
 	Transport   string `json:"transport"`
 	TunnelURL   string `json:"tunnel_url"`
+
+	// Set when the organization configures SSH (see SSHService).
+	Sudo            bool              `json:"sudo,omitempty"`
+	Extensions      []string          `json:"extensions,omitempty"`
+	CriticalOptions map[string]string `json:"critical_options,omitempty"`
+	CAFingerprint   string            `json:"ca_fingerprint,omitempty"`
 }
 
 // IssueSSHCertificate signs a short-lived SSH certificate for a running
@@ -44,8 +53,8 @@ func (s *SandboxesService) IssueSSHCertificate(ctx context.Context, id string, i
 	if in.PublicKey == "" {
 		return nil, errors.New("public_key is required")
 	}
-	if in.TTLSeconds < 0 || in.TTLSeconds > MaxSSHCertificateTTLSeconds {
-		return nil, errors.New("ttl_seconds must be between 1 and 3600")
+	if in.TTLSeconds < 0 || in.TTLSeconds > AbsoluteMaxSSHCertificateTTLSeconds {
+		return nil, errors.New("ttl_seconds must be between 1 and 43200")
 	}
 	var out apiResponse[SSHCertificate]
 	if err := s.client.postJSON(ctx, "/sandboxes/"+url.PathEscape(id)+"/ssh-certificates", in, &out); err != nil {
@@ -65,6 +74,18 @@ type SSHCertificateInfo struct {
 	PrincipalFormat   string `json:"principal_format"`
 	DefaultTTLSeconds int    `json:"default_ttl_seconds"`
 	MaxTTLSeconds     int    `json:"max_ttl_seconds"`
+	// PrincipalTemplate is the organization's principal_format, for example
+	// "sandbox-{sandbox_id}".
+	PrincipalTemplate string            `json:"principal_template,omitempty"`
+	Extensions        []string          `json:"extensions,omitempty"`
+	CriticalOptions   map[string]string `json:"critical_options,omitempty"`
+}
+
+// SSHHostKey is the guest's own host key, read from inside the guest.
+type SSHHostKey struct {
+	Type        string `json:"type"`
+	PublicKey   string `json:"public_key"`
+	Fingerprint string `json:"fingerprint"`
 }
 
 // SSHInfo is how to reach a running sandbox's sshd: through the authenticated
@@ -80,13 +101,45 @@ type SSHInfo struct {
 	ProxyJump    *string            `json:"proxy_jump"`
 	Command      *string            `json:"command"`
 	Certificates SSHCertificateInfo `json:"certificates"`
+
+	// Sudo is the effective sudo setting of the login user.
+	Sudo bool `json:"sudo,omitempty"`
+	// APIHost is the host the request came in on; every REST URL uses it.
+	APIHost string `json:"api_host,omitempty"`
+	// TunnelHost is the host of TunnelURL: your verified hostname, else the API
+	// host. WhiteLabel is true for the former.
+	TunnelHost string `json:"tunnel_host,omitempty"`
+	WhiteLabel bool   `json:"white_label,omitempty"`
+	// HostKey is nil when the guest could not be reached or HostKey was off.
+	HostKey *SSHHostKey `json:"host_key,omitempty"`
+	// KnownHosts is one known_hosts line for HostKey, or empty. SSHConfig is a
+	// ready Host block using the tunnel as ProxyCommand; it pins the host key
+	// when one was available.
+	KnownHosts string `json:"known_hosts,omitempty"`
+	SSHConfig  string `json:"ssh_config,omitempty"`
 }
 
 // SSHInfo returns the SSH connection details of a running sandbox
 // (GET /sandboxes/:id/ssh-info, scope sandboxes:read).
 func (s *SandboxesService) SSHInfo(ctx context.Context, id string) (*SSHInfo, error) {
+	return s.SSHInfoWith(ctx, id, SSHInfoOptions{})
+}
+
+// SSHInfoOptions tune SSHInfoWith.
+type SSHInfoOptions struct {
+	// SkipHostKey skips reading the host key from the guest (faster; the result
+	// has no HostKey or KnownHosts).
+	SkipHostKey bool
+}
+
+// SSHInfoWith is SSHInfo with options.
+func (s *SandboxesService) SSHInfoWith(ctx context.Context, id string, opts SSHInfoOptions) (*SSHInfo, error) {
+	q := map[string]string{}
+	if opts.SkipHostKey {
+		q["host_key"] = "false"
+	}
 	var out SSHInfo
-	if err := s.client.getJSON(ctx, "/sandboxes/"+url.PathEscape(id)+"/ssh-info", &out); err != nil {
+	if err := s.client.getJSON(ctx, "/sandboxes/"+url.PathEscape(id)+"/ssh-info"+buildQuery(q), &out); err != nil {
 		return nil, err
 	}
 	return &out, nil

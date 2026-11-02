@@ -40,9 +40,11 @@ func TestAgentSettings(t *testing.T) {
 			},
 			{
 				"id": "pi", "label": "pi", "provider": "pi", "mode": "multi", "is_default": false,
-				"status":            map[string]interface{}{"state": "ready", "text": "2 of 8 enabled", "enabled": 2, "total": 8},
+				"status":           map[string]interface{}{"state": "ready", "text": "Uses Anthropic API key, backup OpenRouter API key", "enabled": 1, "total": 2},
+				"primary_provider": "anthropic", "backup_provider": "openrouter", "provider_source": "auto",
+				"serving_provider": "anthropic", "serving_role": "primary",
 				"enabled_providers": nil,
-				"providers":         []map[string]interface{}{{"id": "anthropic", "label": "Anthropic API key", "kind": "api_key", "connected": true, "enabled": true, "signin": false}},
+				"providers":         []map[string]interface{}{{"id": "anthropic", "label": "Anthropic API key", "kind": "api_key", "connected": true, "enabled": true, "role": "primary", "signin": false}},
 				"enabled_count":     2, "provider_count": 8, "default_model": "claude-sonnet-5-5", "default_effort": "medium", "inherited": []string{},
 			},
 			{
@@ -71,7 +73,9 @@ func TestAgentSettings(t *testing.T) {
 	if cc.Effective == nil || cc.Effective.Label != "Sonnet 5.5 · High" || cc.Effective.DefaultOption.Model != "claude-sonnet-5-5" {
 		t.Errorf("effective = %+v", cc.Effective)
 	}
-	if pi.Mode != "multi" || pi.EnabledProviders != nil || pi.EnabledCount != 2 || pi.Providers[0].ID != "anthropic" || pi.Status.Text != "2 of 8 enabled" {
+	if pi.Mode != "multi" || pi.EnabledProviders != nil || pi.Providers[0].ID != "anthropic" || pi.Providers[0].Role != "primary" ||
+		pi.PrimaryProvider != "anthropic" || pi.BackupProvider != "openrouter" || pi.ServingRole != "primary" ||
+		pi.Status.Text != "Uses Anthropic API key, backup OpenRouter API key" {
 		t.Errorf("pi = %+v", pi)
 	}
 	if custom.Prompt == nil || *custom.Prompt || custom.Status.State != "not_applicable" {
@@ -109,6 +113,7 @@ func TestAgentSetDefaultHarness(t *testing.T) {
 
 func TestAgentUpdateHarnessBody(t *testing.T) {
 	method, model, effort := "bedrock", "claude-opus-5", "xhigh"
+	primary, backup := "anthropic", "openrouter"
 	cases := []struct {
 		name string
 		in   miosa.UpdateAgentHarnessInput
@@ -117,6 +122,9 @@ func TestAgentUpdateHarnessBody(t *testing.T) {
 		{"single method", miosa.UpdateAgentHarnessInput{AuthMethod: &method}, `{"auth_method":"bedrock"}`},
 		{"enabled providers", miosa.UpdateAgentHarnessInput{EnabledProviders: []string{"anthropic", "openai"}}, `{"enabled_providers":["anthropic","openai"]}`},
 		{"every connected provider", miosa.UpdateAgentHarnessInput{EnableAllProviders: true}, `{"enabled_providers":null}`},
+		{"primary and backup", miosa.UpdateAgentHarnessInput{PrimaryProvider: &primary, BackupProvider: &backup},
+			`{"backup_provider":"openrouter","primary_provider":"anthropic"}`},
+		{"automatic providers", miosa.UpdateAgentHarnessInput{ClearPrimaryProvider: true}, `{"primary_provider":null}`},
 		{"model and effort", miosa.UpdateAgentHarnessInput{DefaultModel: &model, DefaultEffort: &effort, WorkspaceID: "ws1"},
 			`{"default_effort":"xhigh","default_model":"claude-opus-5","workspace_id":"ws1"}`},
 		{"clear model", miosa.UpdateAgentHarnessInput{ClearDefaultModel: true, ClearDefaultEffort: true},

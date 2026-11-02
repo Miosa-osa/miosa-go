@@ -32,7 +32,11 @@ type CreateSandboxInput struct {
 	Size       ComputerSize `json:"size,omitempty"` // SizeXS | SizeSmall | SizeMedium | SizeLarge | SizeXL
 	TemplateID string       `json:"template_id,omitempty"`
 	// Template is a compatibility alias for TemplateID.
-	Template       string            `json:"-"`
+	Template string `json:"-"`
+	// Runtime selects the sandbox runtime: RuntimeFirecracker, RuntimeSOMA, or
+	// RuntimeAuto. Empty lets the platform apply its default. Sent as
+	// runtime_profile.
+	Runtime        string            `json:"-"`
 	Metadata       map[string]string `json:"metadata,omitempty"`
 	Env            map[string]string `json:"env,omitempty"`
 	TimeoutSec     int               `json:"timeout_sec,omitempty"`
@@ -59,6 +63,16 @@ type CreateSandboxInput struct {
 	ExternalProjectID   string `json:"external_project_id,omitempty"`
 	// IdempotencyKey prevents duplicate sandboxes when a create request is retried.
 	IdempotencyKey string `json:"-"`
+
+	// Tags are the governance tags stored on the sandbox (WO-37): `owner`,
+	// `entity`, `purpose` (production, client, internal, test) and `project`.
+	Tags map[string]string `json:"tags,omitempty"`
+	// Expires is a governance deadline as a duration ("24h", "7d"); the server
+	// resolves it. `purpose=test` defaults to 24 hours when neither this nor
+	// ExpiresAt is set.
+	Expires string `json:"expires,omitempty"`
+	// ExpiresAt is the same deadline as an RFC 3339 timestamp.
+	ExpiresAt string `json:"expires_at,omitempty"`
 
 	// Environment names the environment the sandbox starts from; EnvironmentID
 	// picks one by id. Neither means the workspace's effective default.
@@ -161,6 +175,7 @@ type createSandboxRequest struct {
 	Name                string            `json:"name,omitempty"`
 	Size                ComputerSize      `json:"size,omitempty"`
 	TemplateID          string            `json:"template_id"`
+	RuntimeProfile      string            `json:"runtime_profile,omitempty"`
 	Metadata            map[string]string `json:"metadata,omitempty"`
 	Env                 map[string]string `json:"env,omitempty"`
 	TimeoutSec          int               `json:"timeout_sec,omitempty"`
@@ -367,6 +382,7 @@ func (s *SandboxesService) CreateDetailed(ctx context.Context, input CreateSandb
 		Name:                input.Name,
 		Size:                size,
 		TemplateID:          template,
+		RuntimeProfile:      runtimeProfile(input.Runtime),
 		Metadata:            input.Metadata,
 		Env:                 input.Env,
 		TimeoutSec:          input.TimeoutSec,

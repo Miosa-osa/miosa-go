@@ -2,43 +2,83 @@ package miosa
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/url"
 )
 
 // ServiceAccount is a non-human principal that owns scope-limited API keys.
 type ServiceAccount struct {
-	ID              string `json:"id"`
-	Name            string `json:"name"`
-	Description     string `json:"description,omitempty"`
-	CreatedByUserID string `json:"created_by_user_id,omitempty"`
-	CreatedAt       string `json:"created_at,omitempty"`
-	UpdatedAt       string `json:"updated_at,omitempty"`
+	// ScopeCeiling is the most any key of the account can hold; nil means none.
+	ScopeCeiling    []string `json:"scope_ceiling,omitempty"`
+	ID              string   `json:"id"`
+	Name            string   `json:"name"`
+	Description     string   `json:"description,omitempty"`
+	CreatedByUserID string   `json:"created_by_user_id,omitempty"`
+	CreatedAt       string   `json:"created_at,omitempty"`
+	UpdatedAt       string   `json:"updated_at,omitempty"`
 }
 
 // CreateServiceAccountInput is the body of creating a service account.
 type CreateServiceAccountInput struct {
 	Name        string `json:"name"`
 	Description string `json:"description,omitempty"`
+	// ScopeCeiling caps the scopes of every key the account owns (wildcards
+	// allowed). A key above it is 422 SCOPE_CEILING_EXCEEDED.
+	ScopeCeiling []string `json:"scope_ceiling,omitempty"`
 }
 
 // UpdateServiceAccountInput changes a service account. Nil members are left alone.
 type UpdateServiceAccountInput struct {
 	Name        *string `json:"name,omitempty"`
 	Description *string `json:"description,omitempty"`
+	// ScopeCeiling sets the ceiling. Lowering it narrows the account's existing
+	// keys in the same transaction; a key left with no scope is revoked.
+	ScopeCeiling []string `json:"scope_ceiling,omitempty"`
+	// ClearScopeCeiling removes the ceiling (sends null).
+	ClearScopeCeiling bool `json:"-"`
+}
+
+// MarshalJSON sends scope_ceiling as null when ClearScopeCeiling is set.
+func (in UpdateServiceAccountInput) MarshalJSON() ([]byte, error) {
+	m := map[string]interface{}{}
+	if in.Name != nil {
+		m["name"] = *in.Name
+	}
+	if in.Description != nil {
+		m["description"] = *in.Description
+	}
+	switch {
+	case in.ClearScopeCeiling:
+		m["scope_ceiling"] = nil
+	case in.ScopeCeiling != nil:
+		m["scope_ceiling"] = in.ScopeCeiling
+	}
+	return json.Marshal(m)
 }
 
 // ServiceAccountKeyInput mints a key owned by a service account.
 type ServiceAccountKeyInput struct {
 	Name string `json:"name,omitempty"`
 	// Scopes is required: a non-empty list of valid scopes.
-	Scopes []string `json:"scopes"`
+	Scopes []string `json:"scopes,omitempty"`
 	// AllowedIPs restricts the key to these addresses or CIDR ranges.
 	AllowedIPs []string `json:"allowed_ips,omitempty"`
 	// WorkspaceID binds the key to one workspace of the organization.
 	WorkspaceID string `json:"workspace_id,omitempty"`
 	// ExpiresInDays sets an expiry; zero means the key does not expire.
 	ExpiresInDays int `json:"expires_in_days,omitempty"`
+
+	// Preset names a scope set; the server requires Scopes or Preset.
+	Preset string `json:"preset,omitempty"`
+	// Description, Label, Metadata, TTLSeconds, ProjectID and RateLimitTier work
+	// as on CreateApiKeyInput. Tiers up to "max" are allowed here.
+	Description   string                 `json:"description,omitempty"`
+	Label         string                 `json:"label,omitempty"`
+	Metadata      map[string]interface{} `json:"metadata,omitempty"`
+	TTLSeconds    int                    `json:"ttl_seconds,omitempty"`
+	ProjectID     string                 `json:"project_id,omitempty"`
+	RateLimitTier string                 `json:"rate_limit_tier,omitempty"`
 }
 
 // ServiceAccountKey is a key owned by a service account. Key is the one-time
@@ -113,8 +153,8 @@ func (s *ServiceAccountsService) Keys(ctx context.Context, id string) ([]ApiKeyD
 // CreateKey mints a key owned by the service account. The plaintext Key is
 // returned once.
 func (s *ServiceAccountsService) CreateKey(ctx context.Context, id string, in ServiceAccountKeyInput) (*ServiceAccountKey, error) {
-	if len(in.Scopes) == 0 {
-		return nil, errors.New("scopes must be a non-empty list")
+	if len(in.Scopes) == 0 && in.Preset == "" {
+		return nil, errors.New("scopes (or preset) must be given")
 	}
 	var out apiResponse[ServiceAccountKey]
 	if err := s.client.postJSON(ctx, "/service-accounts/"+url.PathEscape(id)+"/keys", in, &out); err != nil {

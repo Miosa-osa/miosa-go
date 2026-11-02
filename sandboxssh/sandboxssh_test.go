@@ -6,6 +6,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -33,6 +34,11 @@ type fakePlatform struct {
 	certReqs  []map[string]interface{}
 	tunnelHdr http.Header
 	certTweak func(*ssh.Certificate)
+	// infoHostKey, when set, is what ssh-info reports as the host key; nil
+	// reports the sshd's real one. noInfoKey reports none.
+	infoHostKey ssh.PublicKey
+	noInfoKey   bool
+
 	loginUser string // what the sshd saw
 	clientVer string
 }
@@ -80,6 +86,20 @@ func newFakePlatform(t *testing.T) *fakePlatform {
 			"principal":   "sandbox-sbx_1", "user": "root", "ttl_seconds": int(ttl.Seconds()),
 			"sandbox_id": "sbx_1", "transport": "websocket",
 		}})
+	})
+	mux.HandleFunc("/sandboxes/sbx_1/ssh-info", func(w http.ResponseWriter, r *http.Request) {
+		info := map[string]interface{}{"host": "sbx_1", "port": 22, "user": "root", "transport": "websocket"}
+		if !p.noInfoKey {
+			key := p.hostKey.PublicKey()
+			if p.infoHostKey != nil {
+				key = p.infoHostKey
+			}
+			info["host_key"] = map[string]interface{}{
+				"type": key.Type(), "public_key": string(ssh.MarshalAuthorizedKey(key)), "fingerprint": ssh.FingerprintSHA256(key),
+			}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(info)
 	})
 	mux.HandleFunc("/sandboxes/sbx_1/ssh-tunnel", func(w http.ResponseWriter, r *http.Request) {
 		p.mu.Lock()
@@ -424,4 +444,36 @@ func TestTenantAndUserAgentReachTheTunnel(t *testing.T) {
 	if p.tunnelHdr.Get(miosa.HeaderTenant) != "org-9" || p.tunnelHdr.Get("User-Agent") != "acme-ide/1.0" {
 		t.Errorf("tunnel headers = %v", p.tunnelHdr)
 	}
+}
+
+func TestDialPinHostKeyUsesSSHInfo(t *testing.T) {
+	p := newFakePlatform(t)
+	ctx := context.Background()
+
+	conn, err := sandboxssh.Dial(ctx, p.client(), "sbx_1", sandboxssh.Options{PinHostKey: true})
+	if err != nil {
+		t.Fatalf("pinning the reported host key: %v", err)
+	}
+	conn.Close()
+
+	// The API reports a key that is not the sshd's: the handshake must fail.
+	p.infoHostKey = mustSigner(t).PublicKey()
+	if _, err := sandboxssh.Dial(ctx, p.client(), "sbx_1", sandboxssh.Options{PinHostKey: true}); err == nil {
+		t.Fatal("a mismatched pinned host key must fail the handshake")
+	}
+
+	// No key to pin: fail closed rather than connect unpinned.
+	p.infoHostKey, p.noInfoKey = nil, true
+	_, err = sandboxssh.Dial(ctx, p.client(), "sbx_1", sandboxssh.Options{PinHostKey: true})
+	if !errors.Is(err, sandboxssh.ErrNoHostKey) {
+		t.Fatalf("err = %v, want ErrNoHostKey", err)
+	}
+
+	// An explicit callback wins and skips the ssh-info call.
+	conn, err = sandboxssh.Dial(ctx, p.client(), "sbx_1", sandboxssh.Options{
+		PinHostKey: true, HostKeyCallback: ssh.FixedHostKey(p.hostKey.PublicKey())})
+	if err != nil {
+		t.Fatalf("explicit callback: %v", err)
+	}
+	conn.Close()
 }

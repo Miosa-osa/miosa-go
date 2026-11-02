@@ -132,8 +132,10 @@ type AgentProvider struct {
 	Kind      string `json:"kind"`
 	Connected bool   `json:"connected"`
 	Enabled   bool   `json:"enabled"`
-	Signin    bool   `json:"signin"`
-	Scope     string `json:"scope,omitempty"`
+	// Role is "primary", "backup" or empty.
+	Role   string `json:"role,omitempty"`
+	Signin bool   `json:"signin"`
+	Scope  string `json:"scope,omitempty"`
 }
 
 // AgentModelDefault is the dropdown's "Default (X)" entry.
@@ -172,8 +174,15 @@ type AgentHarness struct {
 	ActiveMethodSource string            `json:"active_method_source,omitempty"`
 	AuthMethods        []AgentAuthMethod `json:"auth_methods,omitempty"`
 
-	// Multi-provider harnesses. EnabledProviders nil means every connected
-	// provider is enabled.
+	// Multi-provider harnesses run on one provider: PrimaryProvider, or
+	// BackupProvider when the primary is not connected (ServingProvider,
+	// ServingRole). ProviderSource is "auto" when the platform picked the
+	// pair. EnabledProviders is the deprecated legacy list of an older row.
+	PrimaryProvider  string          `json:"primary_provider,omitempty"`
+	BackupProvider   string          `json:"backup_provider,omitempty"`
+	ProviderSource   string          `json:"provider_source,omitempty"`
+	ServingProvider  string          `json:"serving_provider,omitempty"`
+	ServingRole      string          `json:"serving_role,omitempty"`
 	EnabledProviders []string        `json:"enabled_providers"`
 	Providers        []AgentProvider `json:"providers,omitempty"`
 	EnabledCount     int             `json:"enabled_count"`
@@ -208,7 +217,16 @@ type UpdateAgentHarnessInput struct {
 	// AuthMethod (single-method harnesses) must be connected; it replaces the
 	// active one.
 	AuthMethod *string
-	// EnabledProviders (multi-provider harnesses) narrows the enabled list.
+	// PrimaryProvider (multi-provider harnesses) is the connected provider
+	// every run uses; BackupProvider serves only when the primary is not
+	// connected. ClearPrimaryProvider sends null: back to the automatic
+	// choice, which also clears the backup. ClearBackupProvider sends null.
+	PrimaryProvider      *string
+	ClearPrimaryProvider bool
+	BackupProvider       *string
+	ClearBackupProvider  bool
+	// Deprecated: use PrimaryProvider and BackupProvider. A list becomes the
+	// primary and backup the platform picks from it.
 	EnabledProviders []string
 	// EnableAllProviders sends null: every connected provider is enabled.
 	EnableAllProviders bool
@@ -226,6 +244,18 @@ func (in UpdateAgentHarnessInput) MarshalJSON() ([]byte, error) {
 	m := map[string]interface{}{}
 	if in.AuthMethod != nil {
 		m["auth_method"] = *in.AuthMethod
+	}
+	switch {
+	case in.ClearPrimaryProvider:
+		m["primary_provider"] = nil
+	case in.PrimaryProvider != nil:
+		m["primary_provider"] = *in.PrimaryProvider
+	}
+	switch {
+	case in.ClearBackupProvider:
+		m["backup_provider"] = nil
+	case in.BackupProvider != nil:
+		m["backup_provider"] = *in.BackupProvider
 	}
 	switch {
 	case in.EnableAllProviders:

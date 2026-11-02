@@ -19,6 +19,43 @@ type FunctionData struct {
 	InvokeURL string `json:"invoke_url,omitempty"`
 	CreatedAt string `json:"created_at"`
 	UpdatedAt string `json:"updated_at"`
+
+	// Kind is "script" (the original stdout-envelope function) or "http" (host function pool).
+	Kind string `json:"kind,omitempty"`
+	// Serving is set for an http function: whether a host holds it. ServingReason says why not
+	// ("no_fn_hosts", "not_published"). PoolVersion is the version the hosts serve.
+	Serving       *bool  `json:"serving,omitempty"`
+	ServingReason string `json:"serving_reason,omitempty"`
+	PoolVersion   int    `json:"pool_version,omitempty"`
+
+	// Build is the newest dependency install of a function made from an uploaded project (nil for one made
+	// from a single file). While it runs ServingReason is "building"; after a failure on a first build it is
+	// "build_failed" and Build.Error says why.
+	Build *FunctionBuild `json:"build,omitempty"`
+}
+
+// FunctionSource names an uploaded project: a .tar.gz recorded with POST /uploads.
+type FunctionSource struct {
+	// Type is "upload".
+	Type     string `json:"type"`
+	UploadID string `json:"upload_id"`
+}
+
+// FunctionBuild is the dependency install of an uploaded project.
+type FunctionBuild struct {
+	ID string `json:"id"`
+	// State is "building", "ready", "failed" or "cancelled".
+	State      string              `json:"state"`
+	Error      *FunctionBuildError `json:"error,omitempty"`
+	LogTail    []string            `json:"log_tail,omitempty"`
+	StartedAt  string              `json:"started_at,omitempty"`
+	FinishedAt string              `json:"finished_at,omitempty"`
+}
+
+// FunctionBuildError is why a build failed, in the words the customer reads.
+type FunctionBuildError struct {
+	Code string `json:"code"`
+	Hint string `json:"hint"`
 }
 
 // FunctionListResponse wraps GET /functions.
@@ -35,6 +72,18 @@ type CreateFunctionInput struct {
 	Env            map[string]string      `json:"env,omitempty"`
 	Metadata       map[string]interface{} `json:"metadata,omitempty"`
 	IdempotencyKey string                 `json:"-"`
+
+	// Kind is "http" to run on the host function pool; empty leaves the server default ("script").
+	Kind        string `json:"kind,omitempty"`
+	Entrypoint  string `json:"entrypoint,omitempty"`
+	MemoryMB    int    `json:"memory_mb,omitempty"`
+	TimeoutSec  int    `json:"timeout_sec,omitempty"`
+	WorkspaceID string `json:"workspace_id,omitempty"`
+	ProjectID   string `json:"project_id,omitempty"`
+
+	// Source builds an http function from an uploaded project (a .tar.gz) instead of Code. Its
+	// dependencies are installed on a build cell before the function serves.
+	Source *FunctionSource `json:"source,omitempty"`
 }
 
 // UpdateFunctionInput is the request body for PATCH /functions/:id.
@@ -44,6 +93,15 @@ type UpdateFunctionInput struct {
 	Code     string                 `json:"code,omitempty"`
 	Env      map[string]string      `json:"env,omitempty"`
 	Metadata map[string]interface{} `json:"metadata,omitempty"`
+
+	Entrypoint string `json:"entrypoint,omitempty"`
+	MemoryMB   int    `json:"memory_mb,omitempty"`
+	TimeoutSec int    `json:"timeout_sec,omitempty"`
+	// State is "active" or "disabled".
+	State string `json:"state,omitempty"`
+	// Source replaces the project from an upload; the function keeps serving its current version until
+	// the build is ready.
+	Source *FunctionSource `json:"source,omitempty"`
 }
 
 // InvokeFunctionInput is the request body for POST /functions/:id/invoke.

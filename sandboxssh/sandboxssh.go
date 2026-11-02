@@ -91,7 +91,8 @@ func ParsePrivateKey(pemBytes []byte) (*KeyPair, error) {
 type Options struct {
 	// Key is the key to certify. A fresh Ed25519 key is generated per Dial when nil.
 	Key *KeyPair
-	// TTLSeconds is the certificate lifetime (1 to 3600); zero uses the API default.
+	// TTLSeconds is the certificate lifetime, 1 to the organization's limit (3600
+	// unless it raised it, 43200 at most); zero uses the effective default.
 	TTLSeconds int
 	// User overrides the login user; the default is the one the certificate names (root).
 	User string
@@ -100,11 +101,31 @@ type Options struct {
 	// which resolves the sandbox by id, so there is no path for an
 	// impersonator, but pass a callback if you pin host keys.
 	HostKeyCallback ssh.HostKeyCallback
+	// PinHostKey reads the guest's host key from ssh-info and refuses any other.
+	// It fails closed with ErrNoHostKey when the API cannot give one. Ignored
+	// when HostKeyCallback is set.
+	PinHostKey bool
 	// Timeout bounds the tunnel dial and the SSH handshake. Default 30 s.
 	Timeout time.Duration
 	// ClientVersion sets the SSH identification string without the "SSH-2.0-"
 	// prefix, for white-label products. Default "miosa-go".
 	ClientVersion string
+}
+
+// ErrNoHostKey is returned when PinHostKey is set and the API has no host key
+// for the sandbox (the guest was unreachable or the key type is unsupported).
+var ErrNoHostKey = errors.New("sandboxssh: the API returned no host key to pin")
+
+// HostKeyCallbackFor pins the host key in ssh-info.
+func HostKeyCallbackFor(info *miosa.SSHInfo) (ssh.HostKeyCallback, error) {
+	if info == nil || info.HostKey == nil || info.HostKey.PublicKey == "" {
+		return nil, ErrNoHostKey
+	}
+	key, _, _, _, err := ssh.ParseAuthorizedKey([]byte(info.HostKey.PublicKey))
+	if err != nil {
+		return nil, fmt.Errorf("sandboxssh: parse host key: %w", err)
+	}
+	return ssh.FixedHostKey(key), nil
 }
 
 // Result is a connected session with the material that made it.
@@ -130,6 +151,17 @@ func Dial(ctx context.Context, client *miosa.Client, sandboxID string, opts Opti
 
 // DialDetailed is Dial that also returns the key and certificate.
 func DialDetailed(ctx context.Context, client *miosa.Client, sandboxID string, opts Options) (*Result, error) {
+	if opts.PinHostKey && opts.HostKeyCallback == nil {
+		info, err := client.Sandboxes.SSHInfo(ctx, sandboxID)
+		if err != nil {
+			return nil, err
+		}
+		cb, err := HostKeyCallbackFor(info)
+		if err != nil {
+			return nil, err
+		}
+		opts.HostKeyCallback = cb
+	}
 	key := opts.Key
 	if key == nil {
 		var err error

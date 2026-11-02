@@ -263,8 +263,8 @@ func TestSSHCertificateInputValidationAndErrors(t *testing.T) {
 	if _, err := client.Sandboxes.IssueSSHCertificate(context.Background(), "sbx_1", miosa.SSHCertificateInput{}); err == nil {
 		t.Error("empty public key accepted")
 	}
-	if _, err := client.Sandboxes.IssueSSHCertificate(context.Background(), "sbx_1", miosa.SSHCertificateInput{PublicKey: "k", TTLSeconds: 3601}); err == nil {
-		t.Error("ttl above an hour accepted")
+	if _, err := client.Sandboxes.IssueSSHCertificate(context.Background(), "sbx_1", miosa.SSHCertificateInput{PublicKey: "k", TTLSeconds: 43201}); err == nil {
+		t.Error("ttl above 12 hours accepted")
 	}
 	if rec.Count() != 0 {
 		t.Fatal("invalid input reached the server")

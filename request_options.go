@@ -131,6 +131,10 @@ func WithUserAgentOverride(ua string) ClientOption {
 // HeaderTenant is the header that selects the organization.
 const HeaderTenant = "X-MIOSA-Tenant"
 
+// HeaderClientID names the SDK and its version on every request, so the platform
+// can attribute a call (a destroy, say) to the client behind it.
+const HeaderClientID = "X-Miosa-Client-Id"
+
 // bearer is the token sent in the Authorization header.
 func (c *Client) bearer() string {
 	if c.accessToken != "" {
@@ -156,6 +160,10 @@ func (c *Client) userAgent() string {
 func (c *Client) setAuthHeaders(ctx context.Context, h http.Header) {
 	h.Set("Authorization", "Bearer "+c.bearer())
 	h.Set("User-Agent", c.userAgent())
+	// A white-label product that replaced the User-Agent is hiding the SDK.
+	if c.userAgentOverride == "" {
+		h.Set(HeaderClientID, "miosa-go/"+sdkVersion)
+	}
 	if c.tenant != "" {
 		h.Set(HeaderTenant, c.tenant)
 	}

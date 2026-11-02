@@ -36,7 +36,8 @@ func main() {
 
     // Create a sandbox
     sbx, err := client.Sandboxes.Create(ctx, miosa.CreateSandboxInput{
-        Name: "my-build",
+        Name:          "my-build",
+        WorkspaceSlug: "default", // the workspace it belongs to; every create names one
     })
     if err != nil {
         log.Fatal(err)
@@ -76,8 +77,9 @@ _ = inventory
 
 // Default for code/build/test/preview work:
 sbx, err := client.Sandboxes.Create(ctx, miosa.CreateSandboxInput{
-    Name:     "builder",
-    Template: "nextjs",
+    Name:          "builder",
+    Template:      "nextjs",
+    WorkspaceSlug: "default",
 })
 
 // Use Computers when the agent needs a full browser/desktop:
@@ -117,6 +119,53 @@ for _, product := range catalog.Data.Products {
     }
 }
 ```
+
+## Runtime selection
+
+`client.Runtimes.List` returns every sandbox runtime the platform can place a
+sandbox on, with its live gate state. `Available` is the truth for whether a
+sandbox can start on it, and `UnavailableReason` is `nil` when it is available,
+otherwise a machine code such as `GLOBAL_GATE_CLOSED` or `ORG_RESTRICTED`.
+
+```go
+runtimes, err := client.Runtimes.List(ctx)
+if err != nil {
+    log.Fatal(err)
+}
+
+for _, rt := range runtimes {
+    // rt.ID is the selector, rt.RuntimeProfile is the wire profile.
+    // Firecracker's ID is "firecracker" but its profile is "standard".
+    status := "available"
+    if !rt.Available {
+        status = "unavailable: " + *rt.UnavailableReason
+    }
+    fmt.Printf("%s (%s): %s, browser=%v, max=%d vCPU/%d MB\n",
+        rt.Label, rt.ID, status, rt.Capabilities.Browser,
+        rt.Capabilities.MaxShape.CPUCount, rt.Capabilities.MaxShape.MemoryMB)
+}
+```
+
+Pick a runtime with `Runtime` on a create. The SDK maps the selector to the
+`runtime_profile` the API expects and omits the field when `Runtime` is empty,
+so the platform applies its default.
+
+```go
+sbx, _ := client.Sandboxes.Create(ctx, miosa.CreateSandboxInput{
+    Runtime: miosa.RuntimeFirecracker, // -> runtime_profile "standard"
+})
+
+// Ask the platform to choose. Equivalent to leaving Runtime empty only when
+// you want the response to say which runtime it settled on.
+fast, _ := client.Sandboxes.Create(ctx, miosa.CreateSandboxInput{
+    Runtime: miosa.RuntimeAuto, // -> runtime_profile "auto"
+})
+```
+
+The selectors are `RuntimeFirecracker`, `RuntimeSOMA`, and `RuntimeAuto`.
+Check `Available` before offering a selector to a user; a closed runtime is
+listed so a picker can show why it is unavailable, not because it will accept a
+create.
 
 ## Computer lifecycle
 
@@ -158,6 +207,9 @@ wins, _   := computer.Windows(ctx)
 _          = computer.Launch(ctx, "firefox")
 _ = png; _ = cursor; _ = wins
 ```
+
+For the higher-level `Computers` verbs and the Anthropic computer-use toolset, see
+[Claude computer use](#claude-computer-use).
 
 ## Exec
 
@@ -390,7 +442,7 @@ traces, _ := client.AIGateway.Requests(ctx, miosa.GatewayRequestsOptions{Status:
 started, _ := client.OpenComputers.Jobs.Start(ctx, hostID, miosa.StartJobInput{Command: "make test", TimeoutSeconds: 300})
 ```
 
-## Desktop control and Claude computer use
+## Claude computer use
 
 ```go
 comp, _ := client.Computers.Get(ctx, id)
@@ -412,6 +464,63 @@ results := ts.ExecuteBatch(ctx, uses)    // tool_result blocks; stops at the fir
 ```
 
 The individual methods are also there: `Hotkey`, `KeyDown`, `KeyUp`, `MouseMove`, `ScreenSize`, `DesktopInfo`, `Clipboard`, `SetClipboard`, `SetWallpaper`, `AccessibilityTree`, and window `Size`, `Position`, `Resize`, `Move`, `Maximize`, `Minimize`, `Close`.
+
+## SSH configuration
+
+```go
+// Per-organization SSH: login user, principal, lifetimes, extensions.
+user, ttl := "deploy", 7200
+_, _ = client.SSH.SetSettings(ctx, miosa.SSHOrganization(), miosa.SSHSettingsInput{
+    LoginUser: &user, MaxTTLSeconds: &ttl, Extensions: []string{"permit-pty", "permit-port-forwarding"},
+})
+// Override one machine; send null to inherit again.
+_, _ = client.SSH.SetSettings(ctx, miosa.SSHSandbox(id), miosa.SSHSettingsInput{Inherit: []string{"login_user"}})
+
+// Bring your own certificate authority, and rotate with an overlap.
+_, _ = client.SSH.RegisterCA(ctx, miosa.SSHCAInput{Generate: true})
+
+// A white-label tunnel hostname: publish the TXT record, then verify.
+h, _ := client.SSH.AddHost(ctx, "ssh.example.com")
+name, value := h.VerificationRecord()
+
+// Keys that stay authorized, with a label and an expiry, revocable.
+_, _ = client.Sandboxes.AddAuthorizedKey(ctx, id, miosa.AddAuthorizedKeyInput{
+    PublicKey: pub, Label: "laptop", ExpiresInSeconds: 86400, ExternalUserID: "end-user-42"})
+_, _ = client.SSH.RevokeEndUserKeys(ctx, "end-user-42")
+
+// Pin the guest's host key when connecting.
+conn, _ := sandboxssh.Dial(ctx, client, id, sandboxssh.Options{PinHostKey: true})
+```
+
+`Sandboxes.SSHInfo` also returns a ready `ssh_config` block, a `known_hosts` line and the host key.
+Wire contract: miosa-compute `docs/api/ssh.md`. The routes are in `release/v1`.
+
+## API keys
+
+```go
+key, _ := client.ApiKeys.Create(ctx, miosa.CreateApiKeyInput{
+    Name: "ci", Preset: "ci", Label: "ci", Description: "nightly builds",
+    Metadata: map[string]interface{}{"team": "infra"}, TTLSeconds: 30 * 24 * 3600,
+    ProjectID: projectID, RateLimitTier: miosa.RateTierHigh, AllowedIPs: []string{"203.0.113.0/24"},
+})
+
+// Bind a key to one of your end users, or to one machine.
+_, _ = client.ApiKeys.Create(ctx, miosa.CreateApiKeyInput{Name: "u42", Scopes: scopes, ExternalUserID: "end-user-42"})
+
+// Rotate with a 24 hour overlap; the old key stops on its own.
+next, _ := client.ApiKeys.RotateWith(ctx, key.ID, miosa.RotateInput{GracePeriodSeconds: 86400})
+fmt.Println(next.PreviousKeyValidUntil)
+
+// Edits only narrow a key. Extending means rotating.
+tier := miosa.RateTierLow
+_, _ = client.ApiKeys.Update(ctx, key.ID, miosa.UpdateApiKeyInput{RateLimitTier: &tier, AllowedIPs: []string{}})
+
+events, _ := client.ApiKeys.Events(ctx, key.ID, miosa.ApiKeyEventsOptions{Type: "api_key.auth_failed"})
+```
+
+Custom presets (`CreatePreset`, `DeletePreset`) and a service account `ScopeCeiling` cap what keys can hold.
+A request above the ceiling or a key's own scopes returns `SCOPE_CEILING_EXCEEDED` or `SCOPE_ESCALATION`; test with `miosa.IsCode`.
+Wire contract: miosa-compute `docs/api/api-keys.md`.
 
 ## Multi-tenant platforms
 

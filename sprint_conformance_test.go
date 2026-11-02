@@ -690,6 +690,12 @@ var requestCases = []requestCase{
 		})
 		return err
 	}},
+	{file: "fixtures/agents/harness-patch-primary-request.yaml", send: func(c *miosa.Client) error {
+		_, err := c.Agents.UpdateHarness(bg(), "pi", miosa.UpdateAgentHarnessInput{
+			PrimaryProvider: ptrStr("anthropic"), BackupProvider: ptrStr("openrouter"),
+		})
+		return err
+	}},
 	{file: "fixtures/agents/signin-start-kimi-request.yaml", send: func(c *miosa.Client) error {
 		_, err := c.AgentAccounts.StartSignin(bg(), miosa.StartSigninInput{Provider: miosa.SigninKimiCode, WorkspaceID: "1b7d0a3e-1111-4222-8333-444455556666"})
 		return err
