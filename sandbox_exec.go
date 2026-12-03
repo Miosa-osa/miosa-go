@@ -37,6 +37,10 @@ type ExecSandboxInput struct {
 	// default is 30 s, at most 120 s).
 	WaitForReady  bool `json:"wait,omitempty"`
 	WaitTimeoutMS int  `json:"wait_timeout_ms,omitempty"`
+	// AutoWake transparently wakes a paused/stopped/resuming sandbox before exec.
+	AutoWake *bool `json:"auto_wake,omitempty"`
+	// AutoWakeTimeoutMS bounds the wake wait (up to 25000 ms).
+	AutoWakeTimeoutMS int `json:"auto_wake_timeout_ms,omitempty"`
 }
 
 // Validate checks the input without sending anything.
@@ -243,16 +247,38 @@ type UpdateSandboxInput struct {
 	Metadata       map[string]interface{} `json:"metadata,omitempty"`
 	AgentSessionID *string                `json:"agent_session_id,omitempty"`
 	// AlwaysOn keeps the sandbox from idle auto-destroy; it also clears the idle timeout.
-	AlwaysOn       *bool `json:"always_on,omitempty"`
-	TimeoutSec     *int  `json:"timeout_sec,omitempty"`
-	IdleTimeoutSec *int  `json:"idle_timeout_sec,omitempty"`
+	AlwaysOn       *bool    `json:"always_on,omitempty"`
+	TimeoutSec     *int     `json:"timeout_sec,omitempty"`
+	IdleTimeoutSec *int     `json:"idle_timeout_sec,omitempty"`
+	Env            EnvPatch `json:"env,omitempty"`
+	AutoWake       *bool    `json:"auto_wake,omitempty"`
 }
 
 // Update changes a sandbox (PATCH /sandboxes/:id, scope sandboxes:write).
 func (s *SandboxesService) Update(ctx context.Context, id string, in UpdateSandboxInput) (*Sandbox, error) {
+	if in.AutoWake != nil {
+		meta := map[string]interface{}{}
+		for k, v := range in.Metadata {
+			meta[k] = v
+		}
+		if _, exists := meta["auto_wake"]; !exists {
+			meta["auto_wake"] = *in.AutoWake
+		}
+		in.Metadata = meta
+	}
 	var response sandboxResponse
 	if err := s.client.patchJSON(ctx, "/sandboxes/"+url.PathEscape(id), in, &response); err != nil {
 		return nil, err
 	}
 	return &response.Data, nil
+}
+
+// PatchEnv applies a write-only merge-patch to a sandbox's env vars (PATCH /sandboxes/:id).
+func (s *SandboxesService) PatchEnv(ctx context.Context, id string, env EnvPatch) (*Sandbox, error) {
+	return s.Update(ctx, id, UpdateSandboxInput{Env: env})
+}
+
+// PatchSandboxEnv applies a write-only env merge-patch to a sandbox.
+func (c *Client) PatchSandboxEnv(ctx context.Context, id string, env EnvPatch) (*Sandbox, error) {
+	return c.Sandboxes.PatchEnv(ctx, id, env)
 }

@@ -6,18 +6,56 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"strconv"
 )
 
 // ─── Screenshot ───────────────────────────────────────────────────────────────
 
 // Screenshot captures the current desktop and returns the raw PNG bytes.
 func (c *Computer) Screenshot(ctx context.Context) ([]byte, error) {
-	data, contentType, err := c.client.getRaw(ctx, fmt.Sprintf("/computers/%s/desktop/screenshot", c.ID))
+	return c.ScreenshotWithOptions(ctx, ScreenshotOptions{})
+}
+
+// ScreenshotWithOptions captures the desktop in PNG or fast MIT-SHM JPEG format.
+func (c *Computer) ScreenshotWithOptions(ctx context.Context, opts ScreenshotOptions) ([]byte, error) {
+	params := map[string]string{}
+	if opts.Format != "" {
+		params["format"] = string(opts.Format)
+	}
+	if opts.Quality > 0 {
+		params["quality"] = strconv.Itoa(opts.Quality)
+	}
+	path := fmt.Sprintf("/computers/%s/desktop/screenshot", url.PathEscape(c.ID)) + buildQuery(params)
+	data, contentType, err := c.client.getRaw(ctx, path)
 	if err != nil {
 		return nil, err
 	}
-	_ = contentType // callers inspect if needed
+	_ = contentType
 	return data, nil
+}
+
+// ActBatch executes 1-25 desktop CUA actions in one round trip (POST /computers/:id/act/batch).
+func (c *Computer) ActBatch(ctx context.Context, actions []ActBatchAction, opts *ActBatchOptions) (*ActBatchResult, error) {
+	payload := map[string]any{"actions": actions}
+	if opts != nil {
+		if opts.DelayMS > 0 {
+			payload["delay_ms"] = opts.DelayMS
+		}
+		if opts.Screenshot {
+			payload["screenshot"] = true
+		}
+		if opts.Format != "" {
+			payload["format"] = string(opts.Format)
+		}
+		if opts.Quality > 0 {
+			payload["quality"] = opts.Quality
+		}
+	}
+	var out ActBatchResult
+	if err := c.client.postJSON(ctx, fmt.Sprintf("/computers/%s/act/batch", url.PathEscape(c.ID)), payload, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // ScreenshotBase64 captures a desktop screenshot and returns it as a base64
@@ -182,4 +220,39 @@ func decodeWindows(raw json.RawMessage) ([]WindowInfo, error) {
 		return wrapped.Windows, nil
 	}
 	return wrapped.Data, nil
+}
+
+// Record captures a short MP4 recording of a SOMA desktop via voxl.
+func (c *Computer) Record(ctx context.Context, seconds float64) ([]byte, error) {
+	path := fmt.Sprintf("/computers/%s/desktop/record", url.PathEscape(c.ID))
+	if seconds > 0 {
+		path = fmt.Sprintf("%s?seconds=%g", path, seconds)
+	}
+	data, _, err := c.client.getRaw(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+	return data, nil
+}
+
+// DesktopWaitWithOptions waits for a sleep duration or a SOMA voxl damage event.
+func (c *Computer) DesktopWaitWithOptions(ctx context.Context, input WaitInput) (*WaitResult, error) {
+	var out WaitResult
+	path := fmt.Sprintf("/computers/%s/desktop/wait", url.PathEscape(c.ID))
+	if err := c.client.postJSON(ctx, path, input, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// WindowState fetches screenshot and accessibility tree in a single round trip.
+func (c *Computer) WindowState(ctx context.Context) (map[string]any, error) {
+	var env struct {
+		Data map[string]any `json:"data"`
+	}
+	path := fmt.Sprintf("/computers/%s/desktop/window-state", url.PathEscape(c.ID))
+	if err := c.client.getJSON(ctx, path, &env); err != nil {
+		return nil, err
+	}
+	return env.Data, nil
 }

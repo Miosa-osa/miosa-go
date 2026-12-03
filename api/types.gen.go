@@ -18,7 +18,7 @@ const (
 
 // Defines values for ApiErrorEnvelopeOk.
 const (
-	False ApiErrorEnvelopeOk = false
+	ApiErrorEnvelopeOkFalse ApiErrorEnvelopeOk = false
 )
 
 // Defines values for ApiKeyKeyPurpose.
@@ -138,6 +138,25 @@ const (
 	CreateDeploymentRequestDatabase1SizeXs     CreateDeploymentRequestDatabase1Size = "xs"
 )
 
+// Defines values for CreateRunRequestPermissionMode.
+const (
+	ApprovalRequired CreateRunRequestPermissionMode = "approval-required"
+	AutoAcceptEdits  CreateRunRequestPermissionMode = "auto-accept-edits"
+	FullAccess       CreateRunRequestPermissionMode = "full-access"
+	Plan             CreateRunRequestPermissionMode = "plan"
+)
+
+// Defines values for CreateRunRequestReasoningEffort.
+const (
+	CreateRunRequestReasoningEffortHigh    CreateRunRequestReasoningEffort = "high"
+	CreateRunRequestReasoningEffortLow     CreateRunRequestReasoningEffort = "low"
+	CreateRunRequestReasoningEffortMax     CreateRunRequestReasoningEffort = "max"
+	CreateRunRequestReasoningEffortMedium  CreateRunRequestReasoningEffort = "medium"
+	CreateRunRequestReasoningEffortMinimal CreateRunRequestReasoningEffort = "minimal"
+	CreateRunRequestReasoningEffortNone    CreateRunRequestReasoningEffort = "none"
+	CreateRunRequestReasoningEffortXhigh   CreateRunRequestReasoningEffort = "xhigh"
+)
+
 // Defines values for CreateRunRequestRunner.
 const (
 	CreateRunRequestRunnerClaudeCode CreateRunRequestRunner = "claude-code"
@@ -204,11 +223,66 @@ const (
 	CustomDomainCreateRequestVerificationMethodHttpFile CustomDomainCreateRequestVerificationMethod = "http_file"
 )
 
+// Defines values for CyberKeyBudgetAlert.
+const (
+	LessThannil CyberKeyBudgetAlert = "<nil>"
+	N100        CyberKeyBudgetAlert = "100"
+	N80         CyberKeyBudgetAlert = "80"
+)
+
+// Defines values for CyberModelInputModalities.
+const (
+	Image CyberModelInputModalities = "image"
+	Text  CyberModelInputModalities = "text"
+	Video CyberModelInputModalities = "video"
+)
+
+// Defines values for CyberModelVariant.
+const (
+	CyberModelVariantStandard   CyberModelVariant = "standard"
+	CyberModelVariantUncensored CyberModelVariant = "uncensored"
+)
+
+// Defines values for CyberPriceUnit.
+const (
+	Cents   CyberPriceUnit = "cents"
+	Credits CyberPriceUnit = "credits"
+)
+
+// Defines values for CyberRequestEntryApiFormat.
+const (
+	CyberRequestEntryApiFormatChat      CyberRequestEntryApiFormat = "chat"
+	CyberRequestEntryApiFormatMessages  CyberRequestEntryApiFormat = "messages"
+	CyberRequestEntryApiFormatResponses CyberRequestEntryApiFormat = "responses"
+)
+
+// Defines values for CyberRequestEntryStatus.
+const (
+	CyberRequestEntryStatusError   CyberRequestEntryStatus = "error"
+	CyberRequestEntryStatusPartial CyberRequestEntryStatus = "partial"
+	CyberRequestEntryStatusRefused CyberRequestEntryStatus = "refused"
+	CyberRequestEntryStatusSuccess CyberRequestEntryStatus = "success"
+)
+
+// Defines values for CyberStatusStatus.
+const (
+	CyberStatusStatusActive       CyberStatusStatus = "active"
+	CyberStatusStatusNotAvailable CyberStatusStatus = "not_available"
+	CyberStatusStatusOff          CyberStatusStatus = "off"
+	CyberStatusStatusSuspended    CyberStatusStatus = "suspended"
+)
+
 // Defines values for DatabaseEngine.
 const (
 	Mysql      DatabaseEngine = "mysql"
 	Postgresql DatabaseEngine = "postgresql"
 	Redis      DatabaseEngine = "redis"
+)
+
+// Defines values for DatabaseRuntime.
+const (
+	Firecracker DatabaseRuntime = "firecracker"
+	Soma        DatabaseRuntime = "soma"
 )
 
 // Defines values for DatabaseState.
@@ -307,6 +381,17 @@ const (
 	File      FileStatType = "file"
 	Symlink   FileStatType = "symlink"
 	Unknown   FileStatType = "unknown"
+)
+
+// Defines values for FileWriteRequestEncoding.
+const (
+	FileWriteRequestEncodingBase64 FileWriteRequestEncoding = "base64"
+	FileWriteRequestEncodingUtf8   FileWriteRequestEncoding = "utf8"
+)
+
+// Defines values for FileWriteResponseSuccess.
+const (
+	FileWriteResponseSuccessTrue FileWriteResponseSuccess = true
 )
 
 // Defines values for IntelligenceEvaluationPolicyMetrics.
@@ -522,8 +607,8 @@ const (
 
 // Defines values for RunProviderCostSource.
 const (
-	Catalog RunProviderCostSource = "catalog"
-	Harness RunProviderCostSource = "harness"
+	RunProviderCostSourceCatalog RunProviderCostSource = "catalog"
+	RunProviderCostSourceHarness RunProviderCostSource = "harness"
 )
 
 // Defines values for RunUsageResponseDataGroupBy.
@@ -534,6 +619,20 @@ const (
 	RunUsageResponseDataGroupByHarness   RunUsageResponseDataGroupBy = "harness"
 	RunUsageResponseDataGroupByModel     RunUsageResponseDataGroupBy = "model"
 	RunUsageResponseDataGroupByWorkspace RunUsageResponseDataGroupBy = "workspace"
+)
+
+// Defines values for RunnerHostCommandKind.
+const (
+	RunnerHostCommandKindChatSend RunnerHostCommandKind = "chat.send"
+)
+
+// Defines values for RunnerHostCommandStatus.
+const (
+	RunnerHostCommandStatusClaimed RunnerHostCommandStatus = "claimed"
+	RunnerHostCommandStatusDone    RunnerHostCommandStatus = "done"
+	RunnerHostCommandStatusExpired RunnerHostCommandStatus = "expired"
+	RunnerHostCommandStatusFailed  RunnerHostCommandStatus = "failed"
+	RunnerHostCommandStatusQueued  RunnerHostCommandStatus = "queued"
 )
 
 // Defines values for RuntimeInstanceDesiredState.
@@ -709,8 +808,8 @@ const (
 
 // Defines values for UpdateSandboxSpendSettingsRequestMode.
 const (
-	Limited   UpdateSandboxSpendSettingsRequestMode = "limited"
-	Unlimited UpdateSandboxSpendSettingsRequestMode = "unlimited"
+	UpdateSandboxSpendSettingsRequestModeLimited   UpdateSandboxSpendSettingsRequestMode = "limited"
+	UpdateSandboxSpendSettingsRequestModeUnlimited UpdateSandboxSpendSettingsRequestMode = "unlimited"
 )
 
 // Defines values for UpdateSandboxSpendSettingsRequestOrgCapAction.
@@ -747,11 +846,100 @@ const (
 
 // Defines values for VolumeAttachmentStatus.
 const (
-	Attached  VolumeAttachmentStatus = "attached"
-	Attaching VolumeAttachmentStatus = "attaching"
-	Detached  VolumeAttachmentStatus = "detached"
-	Detaching VolumeAttachmentStatus = "detaching"
-	Error     VolumeAttachmentStatus = "error"
+	VolumeAttachmentStatusAttached  VolumeAttachmentStatus = "attached"
+	VolumeAttachmentStatusAttaching VolumeAttachmentStatus = "attaching"
+	VolumeAttachmentStatusDetached  VolumeAttachmentStatus = "detached"
+	VolumeAttachmentStatusDetaching VolumeAttachmentStatus = "detaching"
+	VolumeAttachmentStatusError     VolumeAttachmentStatus = "error"
+)
+
+// Defines values for WorkGoalCheckKind.
+const (
+	WorkGoalCheckKindAgent   WorkGoalCheckKind = "agent"
+	WorkGoalCheckKindCommand WorkGoalCheckKind = "command"
+)
+
+// Defines values for WorkGoalStatus.
+const (
+	WorkGoalStatusActive  WorkGoalStatus = "active"
+	WorkGoalStatusCapped  WorkGoalStatus = "capped"
+	WorkGoalStatusFailed  WorkGoalStatus = "failed"
+	WorkGoalStatusMet     WorkGoalStatus = "met"
+	WorkGoalStatusStopped WorkGoalStatus = "stopped"
+)
+
+// Defines values for WorkGoalAttemptResult.
+const (
+	Error  WorkGoalAttemptResult = "error"
+	Met    WorkGoalAttemptResult = "met"
+	NotMet WorkGoalAttemptResult = "not-met"
+)
+
+// Defines values for WorkGoalRequestCheckKind.
+const (
+	Agent   WorkGoalRequestCheckKind = "agent"
+	Command WorkGoalRequestCheckKind = "command"
+)
+
+// Defines values for WorkPageVisibility.
+const (
+	WorkPageVisibilityPrivate   WorkPageVisibility = "private"
+	WorkPageVisibilityWorkspace WorkPageVisibility = "workspace"
+)
+
+// Defines values for WorkPageFileState.
+const (
+	Pending WorkPageFileState = "pending"
+	Ready   WorkPageFileState = "ready"
+)
+
+// Defines values for WorkPageInputStarter.
+const (
+	WorkPageInputStarterData        WorkPageInputStarter = "data"
+	WorkPageInputStarterDesign      WorkPageInputStarter = "design"
+	WorkPageInputStarterDocument    WorkPageInputStarter = "document"
+	WorkPageInputStarterSlides      WorkPageInputStarter = "slides"
+	WorkPageInputStarterSpreadsheet WorkPageInputStarter = "spreadsheet"
+	WorkPageInputStarterWhiteboard  WorkPageInputStarter = "whiteboard"
+)
+
+// Defines values for WorkPageSharingMembersRole.
+const (
+	WorkPageSharingMembersRoleEditor WorkPageSharingMembersRole = "editor"
+	WorkPageSharingMembersRoleViewer WorkPageSharingMembersRole = "viewer"
+)
+
+// Defines values for WorkPageSharingVisibility.
+const (
+	WorkPageSharingVisibilityPrivate   WorkPageSharingVisibility = "private"
+	WorkPageSharingVisibilityWorkspace WorkPageSharingVisibility = "workspace"
+)
+
+// Defines values for WorkPageSummaryVisibility.
+const (
+	WorkPageSummaryVisibilityPrivate   WorkPageSummaryVisibility = "private"
+	WorkPageSummaryVisibilityWorkspace WorkPageSummaryVisibility = "workspace"
+)
+
+// Defines values for WorkPlanTasksStatus.
+const (
+	WorkPlanTasksStatusBlocked WorkPlanTasksStatus = "blocked"
+	WorkPlanTasksStatusDone    WorkPlanTasksStatus = "done"
+	WorkPlanTasksStatusPlanned WorkPlanTasksStatus = "planned"
+	WorkPlanTasksStatusWorking WorkPlanTasksStatus = "working"
+)
+
+// Defines values for WorkRoleTeam.
+const (
+	WorkRoleTeamDesign      WorkRoleTeam = "Design"
+	WorkRoleTeamEngineering WorkRoleTeam = "Engineering"
+	WorkRoleTeamMarketing   WorkRoleTeam = "Marketing"
+	WorkRoleTeamOps         WorkRoleTeam = "Ops"
+)
+
+// Defines values for WorkStaleRevisionOk.
+const (
+	WorkStaleRevisionOkFalse WorkStaleRevisionOk = false
 )
 
 // Defines values for WorkspaceInviteRole.
@@ -813,10 +1001,35 @@ const (
 
 // Defines values for CreateApiKeyJSONBodyRateLimitTier.
 const (
-	CreateApiKeyJSONBodyRateLimitTierHigh     CreateApiKeyJSONBodyRateLimitTier = "high"
-	CreateApiKeyJSONBodyRateLimitTierLow      CreateApiKeyJSONBodyRateLimitTier = "low"
-	CreateApiKeyJSONBodyRateLimitTierMax      CreateApiKeyJSONBodyRateLimitTier = "max"
-	CreateApiKeyJSONBodyRateLimitTierStandard CreateApiKeyJSONBodyRateLimitTier = "standard"
+	High     CreateApiKeyJSONBodyRateLimitTier = "high"
+	Low      CreateApiKeyJSONBodyRateLimitTier = "low"
+	Max      CreateApiKeyJSONBodyRateLimitTier = "max"
+	Standard CreateApiKeyJSONBodyRateLimitTier = "standard"
+)
+
+// Defines values for ListCanvasWorksParamsDeleted.
+const (
+	ListCanvasWorksParamsDeletedTrue ListCanvasWorksParamsDeleted = "true"
+)
+
+// Defines values for ListComputersParamsSort.
+const (
+	Created ListComputersParamsSort = "created"
+	Name    ListComputersParamsSort = "name"
+	Status  ListComputersParamsSort = "status"
+)
+
+// Defines values for ListComputersParamsOrder.
+const (
+	Asc  ListComputersParamsOrder = "asc"
+	Desc ListComputersParamsOrder = "desc"
+)
+
+// Defines values for BulkComputerActionJSONBodyAction.
+const (
+	Delete BulkComputerActionJSONBodyAction = "delete"
+	Start  BulkComputerActionJSONBodyAction = "start"
+	Stop   BulkComputerActionJSONBodyAction = "stop"
 )
 
 // Defines values for DesktopClickJSONBodyButton.
@@ -834,16 +1047,33 @@ const (
 	DesktopScrollJSONBodyDirectionUp    DesktopScrollJSONBodyDirection = "up"
 )
 
-// Defines values for WriteFileJSONBodyEncoding.
+// Defines values for EnableCyberJSONBodyAccept.
 const (
-	WriteFileJSONBodyEncodingBase64 WriteFileJSONBodyEncoding = "base64"
-	WriteFileJSONBodyEncodingUtf8   WriteFileJSONBodyEncoding = "utf8"
+	True EnableCyberJSONBodyAccept = true
+)
+
+// Defines values for GetCyberModelStatsParamsWindow.
+const (
+	N24h GetCyberModelStatsParamsWindow = "24h"
+	N7d  GetCyberModelStatsParamsWindow = "7d"
+)
+
+// Defines values for GetCyberUsageParamsGroupBy.
+const (
+	GetCyberUsageParamsGroupByChat     GetCyberUsageParamsGroupBy = "chat"
+	GetCyberUsageParamsGroupByDay      GetCyberUsageParamsGroupBy = "day"
+	GetCyberUsageParamsGroupByDayModel GetCyberUsageParamsGroupBy = "day_model"
+	GetCyberUsageParamsGroupByHarness  GetCyberUsageParamsGroupBy = "harness"
+	GetCyberUsageParamsGroupByKey      GetCyberUsageParamsGroupBy = "key"
+	GetCyberUsageParamsGroupByModel    GetCyberUsageParamsGroupBy = "model"
+	GetCyberUsageParamsGroupByProject  GetCyberUsageParamsGroupBy = "project"
+	GetCyberUsageParamsGroupByUser     GetCyberUsageParamsGroupBy = "user"
 )
 
 // Defines values for UpdateDeploymentJSONBodySize.
 const (
-	UpdateDeploymentJSONBodySizeMedium UpdateDeploymentJSONBodySize = "medium"
-	UpdateDeploymentJSONBodySizeSmall  UpdateDeploymentJSONBodySize = "small"
+	Medium UpdateDeploymentJSONBodySize = "medium"
+	Small  UpdateDeploymentJSONBodySize = "small"
 )
 
 // Defines values for DeleteDeploymentEnvParamsEnvironment.
@@ -851,6 +1081,17 @@ const (
 	Development DeleteDeploymentEnvParamsEnvironment = "development"
 	Preview     DeleteDeploymentEnvParamsEnvironment = "preview"
 	Production  DeleteDeploymentEnvParamsEnvironment = "production"
+)
+
+// Defines values for IngestDesktopTelemetryJSONBodySchema.
+const (
+	N1 IngestDesktopTelemetryJSONBodySchema = 1
+)
+
+// Defines values for GetEngineSyncLedgerParamsOrigin.
+const (
+	GetEngineSyncLedgerParamsOriginLocal GetEngineSyncLedgerParamsOrigin = "local"
+	GetEngineSyncLedgerParamsOriginPeer  GetEngineSyncLedgerParamsOrigin = "peer"
 )
 
 // Defines values for GithubWebhookParamsXGitHubEvent.
@@ -862,8 +1103,8 @@ const (
 
 // Defines values for ReportIntelligenceEvaluationRunJSONBodyStatus.
 const (
-	Completed ReportIntelligenceEvaluationRunJSONBodyStatus = "completed"
-	Failed    ReportIntelligenceEvaluationRunJSONBodyStatus = "failed"
+	ReportIntelligenceEvaluationRunJSONBodyStatusCompleted ReportIntelligenceEvaluationRunJSONBodyStatus = "completed"
+	ReportIntelligenceEvaluationRunJSONBodyStatusFailed    ReportIntelligenceEvaluationRunJSONBodyStatus = "failed"
 )
 
 // Defines values for ValidateIntelligenceProviderCredentialStorageParamsProvider.
@@ -899,6 +1140,31 @@ const (
 	GetProjectAuthStatusParamsResourceTypeSandbox    GetProjectAuthStatusParamsResourceType = "sandbox"
 )
 
+// Defines values for ListRunnerHostsParamsScope.
+const (
+	Organization ListRunnerHostsParamsScope = "organization"
+)
+
+// Defines values for QueueRunnerHostCommandJSONBodyKind.
+const (
+	QueueRunnerHostCommandJSONBodyKindChatSend QueueRunnerHostCommandJSONBodyKind = "chat.send"
+)
+
+// Defines values for FinishRunnerHostCommandJSONBodyStatus.
+const (
+	FinishRunnerHostCommandJSONBodyStatusDone   FinishRunnerHostCommandJSONBodyStatus = "done"
+	FinishRunnerHostCommandJSONBodyStatusFailed FinishRunnerHostCommandJSONBodyStatus = "failed"
+)
+
+// Defines values for UpsertLocalRunJSONBodyStatus.
+const (
+	UpsertLocalRunJSONBodyStatusCanceled  UpsertLocalRunJSONBodyStatus = "canceled"
+	UpsertLocalRunJSONBodyStatusFailed    UpsertLocalRunJSONBodyStatus = "failed"
+	UpsertLocalRunJSONBodyStatusQueued    UpsertLocalRunJSONBodyStatus = "queued"
+	UpsertLocalRunJSONBodyStatusRunning   UpsertLocalRunJSONBodyStatus = "running"
+	UpsertLocalRunJSONBodyStatusSucceeded UpsertLocalRunJSONBodyStatus = "succeeded"
+)
+
 // Defines values for ListRunsParamsTargetKind.
 const (
 	ListRunsParamsTargetKindComputer ListRunsParamsTargetKind = "computer"
@@ -907,9 +1173,9 @@ const (
 
 // Defines values for GetRunUsageParamsHarness.
 const (
-	GetRunUsageParamsHarnessClaudeCode GetRunUsageParamsHarness = "claude-code"
-	GetRunUsageParamsHarnessCodex      GetRunUsageParamsHarness = "codex"
-	GetRunUsageParamsHarnessOsa        GetRunUsageParamsHarness = "osa"
+	ClaudeCode GetRunUsageParamsHarness = "claude-code"
+	Codex      GetRunUsageParamsHarness = "codex"
+	Osa        GetRunUsageParamsHarness = "osa"
 )
 
 // Defines values for GetRunUsageParamsBilledTo.
@@ -920,8 +1186,8 @@ const (
 
 // Defines values for CreateSandboxPreviewJSONBodyVisibility.
 const (
-	Private CreateSandboxPreviewJSONBodyVisibility = "private"
-	Public  CreateSandboxPreviewJSONBodyVisibility = "public"
+	CreateSandboxPreviewJSONBodyVisibilityPrivate CreateSandboxPreviewJSONBodyVisibility = "private"
+	CreateSandboxPreviewJSONBodyVisibilityPublic  CreateSandboxPreviewJSONBodyVisibility = "public"
 )
 
 // Defines values for PresignStorageObjectJSONBodyMethod.
@@ -932,8 +1198,34 @@ const (
 
 // Defines values for CreateVolumeJSONBodyBackend.
 const (
-	CreateVolumeJSONBodyBackendLocal CreateVolumeJSONBodyBackend = "local"
-	CreateVolumeJSONBodyBackendS3    CreateVolumeJSONBodyBackend = "s3"
+	Local CreateVolumeJSONBodyBackend = "local"
+	S3    CreateVolumeJSONBodyBackend = "s3"
+)
+
+// Defines values for CreateWorkPageJSONBodyStarter.
+const (
+	CreateWorkPageJSONBodyStarterData        CreateWorkPageJSONBodyStarter = "data"
+	CreateWorkPageJSONBodyStarterDesign      CreateWorkPageJSONBodyStarter = "design"
+	CreateWorkPageJSONBodyStarterDocument    CreateWorkPageJSONBodyStarter = "document"
+	CreateWorkPageJSONBodyStarterSlides      CreateWorkPageJSONBodyStarter = "slides"
+	CreateWorkPageJSONBodyStarterSpreadsheet CreateWorkPageJSONBodyStarter = "spreadsheet"
+	CreateWorkPageJSONBodyStarterWhiteboard  CreateWorkPageJSONBodyStarter = "whiteboard"
+)
+
+// Defines values for CreateWorkPageJSONBodyVisibility.
+const (
+	CreateWorkPageJSONBodyVisibilityPrivate   CreateWorkPageJSONBodyVisibility = "private"
+	CreateWorkPageJSONBodyVisibilityWorkspace CreateWorkPageJSONBodyVisibility = "workspace"
+)
+
+// Defines values for UpdateWorkPageJSONBodyStarter.
+const (
+	UpdateWorkPageJSONBodyStarterData        UpdateWorkPageJSONBodyStarter = "data"
+	UpdateWorkPageJSONBodyStarterDesign      UpdateWorkPageJSONBodyStarter = "design"
+	UpdateWorkPageJSONBodyStarterDocument    UpdateWorkPageJSONBodyStarter = "document"
+	UpdateWorkPageJSONBodyStarterSlides      UpdateWorkPageJSONBodyStarter = "slides"
+	UpdateWorkPageJSONBodyStarterSpreadsheet UpdateWorkPageJSONBodyStarter = "spreadsheet"
+	UpdateWorkPageJSONBodyStarterWhiteboard  UpdateWorkPageJSONBodyStarter = "whiteboard"
 )
 
 // Defines values for CreateWorkspaceInviteJSONBodyRole.
@@ -954,10 +1246,10 @@ const (
 
 // Defines values for UpdateWorkspaceMemberRoleJSONBodyRole.
 const (
-	UpdateWorkspaceMemberRoleJSONBodyRoleAdmin  UpdateWorkspaceMemberRoleJSONBodyRole = "admin"
-	UpdateWorkspaceMemberRoleJSONBodyRoleMember UpdateWorkspaceMemberRoleJSONBodyRole = "member"
-	UpdateWorkspaceMemberRoleJSONBodyRoleOwner  UpdateWorkspaceMemberRoleJSONBodyRole = "owner"
-	UpdateWorkspaceMemberRoleJSONBodyRoleViewer UpdateWorkspaceMemberRoleJSONBodyRole = "viewer"
+	Admin  UpdateWorkspaceMemberRoleJSONBodyRole = "admin"
+	Member UpdateWorkspaceMemberRoleJSONBodyRole = "member"
+	Owner  UpdateWorkspaceMemberRoleJSONBodyRole = "owner"
+	Viewer UpdateWorkspaceMemberRoleJSONBodyRole = "viewer"
 )
 
 // ApiErrorEnvelope defines model for ApiErrorEnvelope.
@@ -1272,6 +1564,8 @@ type CopyRequest struct {
 
 // CreateDatabaseRequest defines model for CreateDatabaseRequest.
 type CreateDatabaseRequest struct {
+	// Autosize Automatic sizing of a managed Optimal Engine on SOMA, with the sandbox autosize fields and rules: on unless `enabled` is false, it starts at the minimum (1 vCPU and 2048 MB when none is named) and may grow to the maximum (the plan cap when none is named). Accepted on create and PATCH; a database that is not on SOMA answers 409 AUTOSIZE_UNSUPPORTED_RUNTIME.
+	Autosize            *DatabaseAutosize            `json:"autosize"`
 	CpuCount            *int                         `json:"cpu_count,omitempty"`
 	Engine              *CreateDatabaseRequestEngine `json:"engine,omitempty"`
 	EngineVersion       *string                      `json:"engine_version,omitempty"`
@@ -1351,6 +1645,9 @@ type CreateDeploymentRequest_Database struct {
 
 // CreateRunRequest defines model for CreateRunRequest.
 type CreateRunRequest struct {
+	// AccountId A connected Claude Code or Codex account (`GET /agent-accounts`) to run `claude-code` or `codex` on, when the scope holds several. It must be one the run's scope can use, connected, not over its usage limit, and of the runner's provider; otherwise 422 `VALIDATION_FAILED` naming `account_id`. Absent, the run takes the scope's first account that is connected and not limited, a login before a key, oldest first.
+	AccountId *openapi_types.UUID `json:"account_id"`
+
 	// Command Explicit command for command/custom runners.
 	Command *string `json:"command"`
 
@@ -1365,9 +1662,18 @@ type CreateRunRequest struct {
 	ExecutionPacket *map[string]interface{} `json:"execution_packet,omitempty"`
 	ExpectedOutputs *RunExpectedOutputs     `json:"expected_outputs,omitempty"`
 
+	// Fast Fast mode: Claude Code's fast mode on the Opus models served by a Claude subscription or Anthropic key, Codex's fast service tier on a ChatGPT subscription or OpenAI key. A run that cannot have it (any other harness, model or credential, or no launch plan) is refused with 422 naming `fast`, never run at normal speed.
+	Fast *bool `json:"fast"`
+
 	// Instruction User-facing task for the runner.
 	Instruction string                  `json:"instruction"`
 	Metadata    *map[string]interface{} `json:"metadata,omitempty"`
+
+	// PermissionMode How much the harness may do on its own. Absent keeps the run's previous behaviour: full access without an agent version, the agent version's Overdrive with one. `approval-required` asks a person through the approval gate only before calls that write outside MIOSA, delete or publish; file edits and shell commands in the run's own workspace still run without asking. `auto-accept-edits` and `plan` are offered for `claude-code` and `codex`; a Codex plan run that would resume an earlier session is refused. A mode the harness cannot honour, or `full-access` on an agent version without Overdrive, is refused with 422 `VALIDATION_FAILED` naming `permission_mode`.
+	PermissionMode *CreateRunRequestPermissionMode `json:"permission_mode"`
+
+	// ReasoningEffort Reasoning effort for the harness's model. Each model takes a subset (the Agents tab model catalog); one it does not take is refused with 422.
+	ReasoningEffort *CreateRunRequestReasoningEffort `json:"reasoning_effort"`
 
 	// RunGroupId Existing run group owned by the current tenant.
 	RunGroupId  *openapi_types.UUID        `json:"run_group_id"`
@@ -1377,6 +1683,12 @@ type CreateRunRequest struct {
 	TimeoutSec  *int                       `json:"timeout_sec"`
 	WorkspaceId *openapi_types.UUID        `json:"workspace_id"`
 }
+
+// CreateRunRequestPermissionMode How much the harness may do on its own. Absent keeps the run's previous behaviour: full access without an agent version, the agent version's Overdrive with one. `approval-required` asks a person through the approval gate only before calls that write outside MIOSA, delete or publish; file edits and shell commands in the run's own workspace still run without asking. `auto-accept-edits` and `plan` are offered for `claude-code` and `codex`; a Codex plan run that would resume an earlier session is refused. A mode the harness cannot honour, or `full-access` on an agent version without Overdrive, is refused with 422 `VALIDATION_FAILED` naming `permission_mode`.
+type CreateRunRequestPermissionMode string
+
+// CreateRunRequestReasoningEffort Reasoning effort for the harness's model. Each model takes a subset (the Agents tab model catalog); one it does not take is refused with 422.
+type CreateRunRequestReasoningEffort string
 
 // CreateRunRequestRunner defines model for CreateRunRequest.Runner.
 type CreateRunRequestRunner string
@@ -1487,6 +1799,95 @@ type CreditTransaction struct {
 // CreditTransactionType Transaction category
 type CreditTransactionType string
 
+// CreditUsage Settled credit usage in a window. `period_start`, `period_end`, `compute_credits`, `ai_credits`, `compute`, `ai`, `storage` and `total` repeat figures from `from`, `to`, `total_credits` and `by_family` under the names earlier SDK releases read; read `total_credits` and `by_family` instead.
+type CreditUsage struct {
+	// Ai Same as `by_family.ai`.
+	Ai int `json:"ai"`
+
+	// AiCredits Same as `by_family.ai`.
+	AiCredits int `json:"ai_credits"`
+
+	// ByFamily Credits settled in the window per resource family, the families `GET /usage?resource_family=` filters on. Every family is present; `other` is usage no family claims. The values add up to `total_credits`.
+	ByFamily CreditUsageByFamily `json:"by_family"`
+
+	// Compute Same as `by_family.compute`.
+	Compute int `json:"compute"`
+
+	// ComputeCredits Same as `by_family.compute`.
+	ComputeCredits int `json:"compute_credits"`
+
+	// From The applied inclusive lower bound.
+	From time.Time `json:"from"`
+
+	// PeriodEnd Same as `to`.
+	PeriodEnd time.Time `json:"period_end"`
+
+	// PeriodStart Same as `from`.
+	PeriodStart time.Time `json:"period_start"`
+
+	// Storage Same as `by_family.storage`.
+	Storage int `json:"storage"`
+
+	// To The applied exclusive upper bound.
+	To time.Time `json:"to"`
+
+	// Total Same as `total_credits`.
+	Total int `json:"total"`
+
+	// TotalCredits Credits settled in the window, every product.
+	TotalCredits int `json:"total_credits"`
+
+	// Usage AI model usage by UTC day, provider and model.
+	Usage []CreditUsageRow `json:"usage"`
+}
+
+// CreditUsageByFamily Credits settled in the window per resource family, the families `GET /usage?resource_family=` filters on. Every family is present; `other` is usage no family claims. The values add up to `total_credits`.
+type CreditUsageByFamily struct {
+	// Ai AI model usage, the sum of `usage[].credits_spent`.
+	Ai int `json:"ai"`
+
+	// Compute Computers and open computers.
+	Compute   int `json:"compute"`
+	Databases int `json:"databases"`
+
+	// Deployments Deployments and functions.
+	Deployments int `json:"deployments"`
+	Forge       int `json:"forge"`
+
+	// Network Network and bucket egress.
+	Network int `json:"network"`
+
+	// Other Usage no family claims.
+	Other int `json:"other"`
+
+	// Sandboxes Sandboxes and their cold storage.
+	Sandboxes int `json:"sandboxes"`
+
+	// Storage The storage product (volumes, snapshots, backups, paused sandboxes and more) and bucket storage.
+	Storage int `json:"storage"`
+}
+
+// CreditUsageRow AI model usage settled on one UTC day for one provider and model.
+type CreditUsageRow struct {
+	// CallCount Settled calls.
+	CallCount int `json:"call_count"`
+
+	// CostUsdMicros `credits_spent` in millionths of a US dollar (one credit is one cent).
+	CostUsdMicros int `json:"cost_usd_micros"`
+	CreditsSpent  int `json:"credits_spent"`
+
+	// Day Midnight UTC of the day.
+	Day         time.Time `json:"day"`
+	InputTokens int       `json:"input_tokens"`
+
+	// Model The model, or `unknown`.
+	Model        string `json:"model"`
+	OutputTokens int    `json:"output_tokens"`
+
+	// Provider The model provider, or the product when the call named none.
+	Provider string `json:"provider"`
+}
+
 // CustomDomain A custom hostname attached to a computer or deployment.
 type CustomDomain struct {
 	// ComputerId Computer this domain routes to, when this is a computer domain.
@@ -1571,15 +1972,257 @@ type CustomDomainListResponse struct {
 	Domains []CustomDomain `json:"domains"`
 }
 
+// CyberGatewayError OpenAI shape `{"error": {"message", "type", "code"}}`; the Messages route answers in the Anthropic shape `{"type": "error", "error": {"type", "message", "code"}}`. Codes: cyber_not_available (403, not on the allowlist), cyber_scope_required (403), cyber_not_enabled (403), model_required (400), context_window_exceeded (400), modality_not_supported (400), model_not_found (404), key_budget_exceeded (402), insufficient_credits (402), upstream_unreachable (502), cyber_unavailable (503).
+type CyberGatewayError map[string]interface{}
+
+// CyberHarnessSetup defines model for CyberHarnessSetup.
+type CyberHarnessSetup struct {
+	Env *map[string]string `json:"env,omitempty"`
+
+	// Files Path to file contents
+	Files *map[string]string `json:"files,omitempty"`
+}
+
+// CyberKey defines model for CyberKey.
+type CyberKey struct {
+	// BudgetAlert From 80 % and from 100 % of the budget
+	BudgetAlert       *CyberKeyBudgetAlert `json:"budget_alert"`
+	BudgetUsedPercent *float32             `json:"budget_used_percent"`
+	CreatedAt         *time.Time           `json:"created_at,omitempty"`
+	Id                openapi_types.UUID   `json:"id"`
+
+	// Key The raw key
+	Key        *string    `json:"key,omitempty"`
+	KeyPrefix  string     `json:"key_prefix"`
+	LastUsedAt *time.Time `json:"last_used_at"`
+
+	// MonthSpendCredits Decimal credits charged this UTC month
+	MonthSpendCredits *string `json:"month_spend_credits,omitempty"`
+
+	// MonthlyBudgetCredits Decimal credits per UTC month; null for none
+	MonthlyBudgetCredits *string   `json:"monthly_budget_credits"`
+	Name                 string    `json:"name"`
+	Scopes               *[]string `json:"scopes,omitempty"`
+	Status               string    `json:"status"`
+}
+
+// CyberKeyBudgetAlert From 80 % and from 100 % of the budget
+type CyberKeyBudgetAlert string
+
+// CyberModel defines model for CyberModel.
+type CyberModel struct {
+	ContextWindow          *int                         `json:"context_window"`
+	DefaultReasoningEffort *string                      `json:"default_reasoning_effort"`
+	Description            *string                      `json:"description"`
+	Id                     string                       `json:"id"`
+	InputModalities        *[]CyberModelInputModalities `json:"input_modalities,omitempty"`
+	MaxOutputTokens        *int                         `json:"max_output_tokens"`
+	Name                   string                       `json:"name"`
+
+	// PricePer1m Price per 1M tokens. Customer prices are in credits (1 credit = 1 cent); provider prices in cents.
+	PricePer1m       CyberPrice `json:"price_per_1m"`
+	ReasoningEfforts *[]string  `json:"reasoning_efforts,omitempty"`
+
+	// Stats Live speed over forwarded requests (customer traffic and the platform probe). Null fields without data.
+	Stats    *CyberModelStats   `json:"stats,omitempty"`
+	ToolCall *bool              `json:"tool_call,omitempty"`
+	Variant  *CyberModelVariant `json:"variant,omitempty"`
+}
+
+// CyberModelInputModalities defines model for CyberModel.InputModalities.
+type CyberModelInputModalities string
+
+// CyberModelVariant defines model for CyberModel.Variant.
+type CyberModelVariant string
+
+// CyberModelStats Live speed over forwarded requests (customer traffic and the platform probe). Null fields without data.
+type CyberModelStats struct {
+	Requests1h     *int     `json:"requests_1h,omitempty"`
+	Requests24h    *int     `json:"requests_24h,omitempty"`
+	SuccessRate1h  *float32 `json:"success_rate_1h"`
+	SuccessRate24h *float32 `json:"success_rate_24h"`
+
+	// TpsP50 Output tokens per second
+	TpsP50    *float32 `json:"tps_p50"`
+	TtftP50Ms *int     `json:"ttft_p50_ms"`
+	TtftP90Ms *int     `json:"ttft_p90_ms"`
+}
+
+// CyberPrice Price per 1M tokens. Customer prices are in credits (1 credit = 1 cent); provider prices in cents.
+type CyberPrice struct {
+	// CachedInput Decimal
+	CachedInput *string `json:"cached_input"`
+
+	// Input Decimal
+	Input *string `json:"input"`
+
+	// Output Decimal
+	Output *string         `json:"output"`
+	Unit   *CyberPriceUnit `json:"unit,omitempty"`
+}
+
+// CyberPriceUnit defines model for CyberPrice.Unit.
+type CyberPriceUnit string
+
+// CyberRequestEntry defines model for CyberRequestEntry.
+type CyberRequestEntry struct {
+	ApiFormat         *CyberRequestEntryApiFormat `json:"api_format,omitempty"`
+	At                *time.Time                  `json:"at,omitempty"`
+	CachedInputTokens *int                        `json:"cached_input_tokens,omitempty"`
+	ChargedCredits    *string                     `json:"charged_credits,omitempty"`
+	ChatId            *string                     `json:"chat_id"`
+	ErrorCode         *string                     `json:"error_code"`
+	Harness           *string                     `json:"harness"`
+	Id                *openapi_types.UUID         `json:"id,omitempty"`
+	InputTokens       *int                        `json:"input_tokens,omitempty"`
+	KeyId             *openapi_types.UUID         `json:"key_id"`
+	LatencyMs         *int                        `json:"latency_ms"`
+	Model             *string                     `json:"model"`
+
+	// OutputTokens Reasoning tokens included
+	OutputTokens *int                `json:"output_tokens,omitempty"`
+	ProjectId    *openapi_types.UUID `json:"project_id"`
+
+	// ProviderCostCents Admin list only
+	ProviderCostCents *string `json:"provider_cost_cents,omitempty"`
+	ReasoningTokens   *int    `json:"reasoning_tokens,omitempty"`
+
+	// RequestId The x-miosa-request-id of the answer
+	RequestId *string                  `json:"request_id,omitempty"`
+	RunId     *openapi_types.UUID      `json:"run_id"`
+	Status    *CyberRequestEntryStatus `json:"status,omitempty"`
+
+	// TenantId Admin list only
+	TenantId        *openapi_types.UUID `json:"tenant_id"`
+	TokensPerSecond *float32            `json:"tokens_per_second"`
+	TtftMs          *int                `json:"ttft_ms"`
+
+	// UsageEstimated A stream cut off before the provider reported usage
+	UsageEstimated *bool               `json:"usage_estimated,omitempty"`
+	UserId         *openapi_types.UUID `json:"user_id"`
+}
+
+// CyberRequestEntryApiFormat defines model for CyberRequestEntry.ApiFormat.
+type CyberRequestEntryApiFormat string
+
+// CyberRequestEntryStatus defines model for CyberRequestEntry.Status.
+type CyberRequestEntryStatus string
+
+// CyberRequestPage defines model for CyberRequestPage.
+type CyberRequestPage struct {
+	Data       *[]CyberRequestEntry `json:"data,omitempty"`
+	NextCursor *string              `json:"next_cursor"`
+}
+
+// CyberSetup defines model for CyberSetup.
+type CyberSetup struct {
+	BaseUrls *struct {
+		Anthropic       *string `json:"anthropic,omitempty"`
+		Catalog         *string `json:"catalog,omitempty"`
+		LlmsTxt         *string `json:"llms_txt,omitempty"`
+		Openai          *string `json:"openai,omitempty"`
+		OpenaiWithoutV1 *string `json:"openai_without_v1,omitempty"`
+	} `json:"base_urls,omitempty"`
+	ClaudeCode *CyberHarnessSetup `json:"claude_code,omitempty"`
+	Codex      *CyberHarnessSetup `json:"codex,omitempty"`
+	Hermes     *CyberHarnessSetup `json:"hermes,omitempty"`
+
+	// KeyCheck The curl that checks the key
+	KeyCheck         *string            `json:"key_check,omitempty"`
+	KeyEnv           *string            `json:"key_env,omitempty"`
+	Models           *[]string          `json:"models,omitempty"`
+	OpenaiCompatible *CyberHarnessSetup `json:"openai_compatible,omitempty"`
+	Opencode         *CyberHarnessSetup `json:"opencode,omitempty"`
+	Optimal          *CyberHarnessSetup `json:"optimal,omitempty"`
+
+	// Prompt The "set up your agent" text for a person's own coding agent
+	Prompt *string `json:"prompt,omitempty"`
+}
+
+// CyberStatsPoint defines model for CyberStatsPoint.
+type CyberStatsPoint struct {
+	At          *time.Time `json:"at,omitempty"`
+	Requests    *int       `json:"requests,omitempty"`
+	SuccessRate *float32   `json:"success_rate"`
+	TpsP50      *float32   `json:"tps_p50"`
+	TtftP50Ms   *int       `json:"ttft_p50_ms"`
+	TtftP90Ms   *int       `json:"ttft_p90_ms"`
+}
+
+// CyberStatus defines model for CyberStatus.
+type CyberStatus struct {
+	AcceptedAt       *time.Time          `json:"accepted_at"`
+	AcceptedByUserId *openapi_types.UUID `json:"accepted_by_user_id"`
+
+	// Available On the admin allowlist; false hides the Cyber switch
+	Available            *bool             `json:"available,omitempty"`
+	CurrentTermsVersion  string            `json:"current_terms_version"`
+	Enabled              bool              `json:"enabled"`
+	Status               CyberStatusStatus `json:"status"`
+	SuspendReason        *string           `json:"suspend_reason"`
+	SuspendedAt          *time.Time        `json:"suspended_at"`
+	TermsVersionAccepted *string           `json:"terms_version_accepted"`
+}
+
+// CyberStatusStatus defines model for CyberStatus.Status.
+type CyberStatusStatus string
+
+// CyberTerms defines model for CyberTerms.
+type CyberTerms struct {
+	Text    string `json:"text"`
+	Version string `json:"version"`
+}
+
+// CyberUsageReport defines model for CyberUsageReport.
+type CyberUsageReport struct {
+	From   *openapi_types.Date `json:"from,omitempty"`
+	Rows   *[]CyberUsageRow    `json:"rows,omitempty"`
+	To     *openapi_types.Date `json:"to,omitempty"`
+	Totals *CyberUsageRow      `json:"totals,omitempty"`
+}
+
+// CyberUsageRow defines model for CyberUsageRow.
+type CyberUsageRow struct {
+	CachedInputTokens *int    `json:"cached_input_tokens,omitempty"`
+	ChargedCredits    *string `json:"charged_credits,omitempty"`
+
+	// Email group_by=user
+	Email       *string `json:"email"`
+	InputTokens *int    `json:"input_tokens,omitempty"`
+
+	// Key The group value: model id, key id, user id, tenant id, harness, project id, chat id or YYYY-MM-DD
+	Key *string `json:"key"`
+
+	// Margin Admin report only
+	Margin *string `json:"margin,omitempty"`
+
+	// Model group_by=day_model only
+	Model *string `json:"model,omitempty"`
+
+	// Name Key or project name (group_by=key
+	Name         *string `json:"name"`
+	OutputTokens *int    `json:"output_tokens,omitempty"`
+
+	// ProviderCostCents Admin report only
+	ProviderCostCents *string `json:"provider_cost_cents,omitempty"`
+	ReasoningTokens   *int    `json:"reasoning_tokens,omitempty"`
+	Requests          *int    `json:"requests,omitempty"`
+
+	// TenantName group_by=tenant (admin)
+	TenantName *string `json:"tenant_name"`
+}
+
 // Database MIOSA-managed database service. The database survives sandbox/runtime shutdown; credentials are encrypted at rest and only returned from the credentials endpoint.
 type Database struct {
-	CpuCount            int            `json:"cpu_count"`
-	CreatedAt           time.Time      `json:"created_at"`
-	Engine              DatabaseEngine `json:"engine"`
-	EngineVersion       string         `json:"engine_version"`
-	ExternalProjectId   *string        `json:"external_project_id"`
-	ExternalUserId      *string        `json:"external_user_id"`
-	ExternalWorkspaceId *string        `json:"external_workspace_id"`
+	// Autosize Automatic sizing of a managed Optimal Engine on SOMA, with the sandbox autosize fields and rules: on unless `enabled` is false, it starts at the minimum (1 vCPU and 2048 MB when none is named) and may grow to the maximum (the plan cap when none is named). Accepted on create and PATCH; a database that is not on SOMA answers 409 AUTOSIZE_UNSUPPORTED_RUNTIME.
+	Autosize            *DatabaseAutosize `json:"autosize"`
+	CpuCount            int               `json:"cpu_count"`
+	CreatedAt           time.Time         `json:"created_at"`
+	Engine              DatabaseEngine    `json:"engine"`
+	EngineVersion       string            `json:"engine_version"`
+	ExternalProjectId   *string           `json:"external_project_id"`
+	ExternalUserId      *string           `json:"external_user_id"`
+	ExternalWorkspaceId *string           `json:"external_workspace_id"`
 
 	// Host Private database address when running.
 	Host     *string                 `json:"host"`
@@ -1591,21 +2234,36 @@ type Database struct {
 	OwnerId  openapi_types.UUID      `json:"owner_id"`
 
 	// OwnerPrivileges Opt-in elevated database owner (Railway parity): the database's login role gains CREATEROLE, CREATEDB and BYPASSRLS and membership in a NOLOGIN, non-superuser `postgres` role. PostgreSQL 16+ and paid plans only; off by default. Set on create or update (PATCH). Not a superuser: no shell in the guest, no ALTER SYSTEM.
-	OwnerPrivileges *bool              `json:"owner_privileges,omitempty"`
-	Port            *int               `json:"port"`
-	Region          string             `json:"region"`
-	StartedAt       *time.Time         `json:"started_at"`
-	State           DatabaseState      `json:"state"`
-	StoppedAt       *time.Time         `json:"stopped_at"`
-	StorageMb       int                `json:"storage_mb"`
-	TenantId        openapi_types.UUID `json:"tenant_id"`
+	OwnerPrivileges *bool  `json:"owner_privileges,omitempty"`
+	Port            *int   `json:"port"`
+	Region          string `json:"region"`
+
+	// Runtime The runtime the database runs on. A new managed Optimal Engine runs on SOMA where the platform enables it; every other database, and every Engine created before, is firecracker.
+	Runtime   *DatabaseRuntime   `json:"runtime,omitempty"`
+	StartedAt *time.Time         `json:"started_at"`
+	State     DatabaseState      `json:"state"`
+	StoppedAt *time.Time         `json:"stopped_at"`
+	StorageMb int                `json:"storage_mb"`
+	TenantId  openapi_types.UUID `json:"tenant_id"`
 }
 
 // DatabaseEngine defines model for Database.Engine.
 type DatabaseEngine string
 
+// DatabaseRuntime The runtime the database runs on. A new managed Optimal Engine runs on SOMA where the platform enables it; every other database, and every Engine created before, is firecracker.
+type DatabaseRuntime string
+
 // DatabaseState defines model for Database.State.
 type DatabaseState string
+
+// DatabaseAutosize Automatic sizing of a managed Optimal Engine on SOMA, with the sandbox autosize fields and rules: on unless `enabled` is false, it starts at the minimum (1 vCPU and 2048 MB when none is named) and may grow to the maximum (the plan cap when none is named). Accepted on create and PATCH; a database that is not on SOMA answers 409 AUTOSIZE_UNSUPPORTED_RUNTIME.
+type DatabaseAutosize struct {
+	Enabled     *bool `json:"enabled,omitempty"`
+	MaxCpu      *int  `json:"max_cpu,omitempty"`
+	MaxMemoryMb *int  `json:"max_memory_mb,omitempty"`
+	MinCpu      *int  `json:"min_cpu,omitempty"`
+	MinMemoryMb *int  `json:"min_memory_mb,omitempty"`
+}
 
 // DatabaseCredentials Decrypted database credentials. Returned only by `/databases/{id}/credentials`.
 type DatabaseCredentials struct {
@@ -1883,6 +2541,45 @@ type FileStat struct {
 
 // FileStatType Entry type
 type FileStatType string
+
+// FileWriteRequest The body of `POST /computers/{id}/files/write` and `POST /sandboxes/{id}/files/write`. Send the bytes as `content` (UTF-8 text, or base64 when `encoding` is `base64`) or as `content_base64`; when both are present `content_base64` is used.
+type FileWriteRequest struct {
+	// Append Add the bytes to the end of the file instead of replacing it. A missing file is created.
+	Append *bool `json:"append,omitempty"`
+
+	// Content File content. UTF-8 text by default; base64-encoded bytes when `encoding` is `base64`.
+	Content *string `json:"content,omitempty"`
+
+	// ContentBase64 Base64-encoded file bytes, instead of `content`.
+	ContentBase64 *[]byte `json:"content_base64,omitempty"`
+
+	// Encoding Encoding of `content`.
+	Encoding *FileWriteRequestEncoding `json:"encoding,omitempty"`
+
+	// Mode Unix permissions for a file this write creates. Ignored when the file already exists.
+	Mode *string `json:"mode,omitempty"`
+
+	// Path Absolute destination path inside the machine
+	Path string `json:"path"`
+}
+
+// FileWriteRequestEncoding Encoding of `content`.
+type FileWriteRequestEncoding string
+
+// FileWriteResponse defines model for FileWriteResponse.
+type FileWriteResponse struct {
+	File struct {
+		Filename string `json:"filename"`
+		Path     string `json:"path"`
+
+		// SizeBytes The file's size after the write, appended bytes included.
+		SizeBytes int `json:"size_bytes"`
+	} `json:"file"`
+	Success FileWriteResponseSuccess `json:"success"`
+}
+
+// FileWriteResponseSuccess defines model for FileWriteResponse.Success.
+type FileWriteResponseSuccess bool
 
 // ForkSandboxRequest defines model for ForkSandboxRequest.
 type ForkSandboxRequest struct {
@@ -2436,6 +3133,16 @@ type RunFilesResponse struct {
 	Data *[]RunFile `json:"data,omitempty"`
 }
 
+// RunItem defines model for RunItem.
+type RunItem struct {
+	CreatedAt *time.Time              `json:"created_at,omitempty"`
+	Data      *map[string]interface{} `json:"data,omitempty"`
+	Id        *string                 `json:"id,omitempty"`
+	Kind      *string                 `json:"kind,omitempty"`
+	Seq       *int                    `json:"seq,omitempty"`
+	UpdatedAt *time.Time              `json:"updated_at,omitempty"`
+}
+
 // RunListResponse defines model for RunListResponse.
 type RunListResponse struct {
 	Data *[]Run `json:"data,omitempty"`
@@ -2552,6 +3259,72 @@ type RunUsageTotals struct {
 	UnpricedRuns     *int     `json:"unpriced_runs,omitempty"`
 }
 
+// RunnerHost defines model for RunnerHost.
+type RunnerHost struct {
+	Arch         *string                 `json:"arch"`
+	Capabilities *map[string]interface{} `json:"capabilities,omitempty"`
+
+	// ChatCount Distinct chats this host mirrored as runs.
+	ChatCount   *int                    `json:"chat_count,omitempty"`
+	CreatedAt   *time.Time              `json:"created_at,omitempty"`
+	Fingerprint *string                 `json:"fingerprint,omitempty"`
+	Id          *openapi_types.UUID     `json:"id,omitempty"`
+	Inventory   *map[string]interface{} `json:"inventory"`
+	InventoryAt *time.Time              `json:"inventory_at"`
+
+	// LastSeenAt Last registration or inventory.
+	LastSeenAt *time.Time `json:"last_seen_at"`
+	Name       *string    `json:"name,omitempty"`
+
+	// Online True when the host was seen in the last 3 minutes.
+	Online *bool   `json:"online,omitempty"`
+	Os     *string `json:"os"`
+
+	// Owner The person the computer belongs to. Present only on the organization-wide list.
+	Owner *struct {
+		Email *string             `json:"email,omitempty"`
+		Id    *openapi_types.UUID `json:"id,omitempty"`
+		Name  *string             `json:"name,omitempty"`
+	} `json:"owner,omitempty"`
+	RunnerVersion   *string    `json:"runner_version"`
+	TerminalHistory *bool      `json:"terminal_history,omitempty"`
+	UpdatedAt       *time.Time `json:"updated_at,omitempty"`
+}
+
+// RunnerHostCommand defines model for RunnerHostCommand.
+type RunnerHostCommand struct {
+	ClaimedAt       *time.Time             `json:"claimed_at"`
+	CreatedAt       *time.Time             `json:"created_at,omitempty"`
+	CreatedByUserId *openapi_types.UUID    `json:"created_by_user_id,omitempty"`
+	Error           *string                `json:"error"`
+	FinishedAt      *time.Time             `json:"finished_at"`
+	HostId          *openapi_types.UUID    `json:"host_id,omitempty"`
+	Id              *openapi_types.UUID    `json:"id,omitempty"`
+	Kind            *RunnerHostCommandKind `json:"kind,omitempty"`
+
+	// Payload For chat.send, chat_id and text, and optionally harness and model.
+	Payload   *map[string]interface{}  `json:"payload,omitempty"`
+	RunId     *string                  `json:"run_id"`
+	Status    *RunnerHostCommandStatus `json:"status,omitempty"`
+	UpdatedAt *time.Time               `json:"updated_at,omitempty"`
+}
+
+// RunnerHostCommandKind defines model for RunnerHostCommand.Kind.
+type RunnerHostCommandKind string
+
+// RunnerHostCommandStatus defines model for RunnerHostCommand.Status.
+type RunnerHostCommandStatus string
+
+// RunnerHostCommandResponse defines model for RunnerHostCommandResponse.
+type RunnerHostCommandResponse struct {
+	Data *RunnerHostCommand `json:"data,omitempty"`
+}
+
+// RunnerHostResponse defines model for RunnerHostResponse.
+type RunnerHostResponse struct {
+	Data *RunnerHost `json:"data,omitempty"`
+}
+
 // RuntimeInstance Production runtime VM status for dynamic releases. Static deployments usually have no runtime instances because the edge serves their files directly from release storage.
 type RuntimeInstance struct {
 	CpuLimitMillicores  *int                         `json:"cpu_limit_millicores"`
@@ -2638,6 +3411,9 @@ type Sandbox struct {
 
 	// ExternalWorkspaceId Customer-supplied workspace/team/account identifier for attribution only.
 	ExternalWorkspaceId *string `json:"external_workspace_id"`
+
+	// HostReachable Whether the host the sandbox is recorded on is reachable, from the control plane's fleet table (heartbeat and status); the host is never asked. `false` means `state` is the last recorded state and the host has not been heard from since. `null` when the sandbox is on no host.
+	HostReachable *bool `json:"host_reachable"`
 
 	// Id Unique sandbox ID
 	Id openapi_types.UUID `json:"id"`
@@ -2890,7 +3666,7 @@ type SandboxSpendSummaryWorkspacesStatus string
 
 // SandboxUploadRequest defines model for SandboxUploadRequest.
 type SandboxUploadRequest struct {
-	// Content Base64-encoded file content. Alternatively, POST `multipart/form-data` with a `file` field.
+	// Content Base64-encoded file content. A value that is not valid base64 is stored as its own text, for older clients. To send text or bytes unambiguously use `POST /sandboxes/{id}/files/write`.
 	Content *[]byte `json:"content,omitempty"`
 
 	// Path Absolute destination path inside the VM
@@ -3277,6 +4053,279 @@ type WindowInfo struct {
 	Y *int `json:"y"`
 }
 
+// WorkCommanderPlan defines model for WorkCommanderPlan.
+type WorkCommanderPlan struct {
+	Plan         *WorkPlan           `json:"plan,omitempty"`
+	Revision     *int                `json:"revision,omitempty"`
+	UpdatedAt    *time.Time          `json:"updated_at,omitempty"`
+	WorkspaceId  *openapi_types.UUID `json:"workspace_id,omitempty"`
+	WorkstreamId *string             `json:"workstream_id,omitempty"`
+}
+
+// WorkGoal defines model for WorkGoal.
+type WorkGoal struct {
+	Attempts *[]WorkGoalAttempt `json:"attempts,omitempty"`
+	CapSec   *int               `json:"cap_sec,omitempty"`
+	ChatId   *string            `json:"chat_id,omitempty"`
+	Check    *struct {
+		Command *string            `json:"command,omitempty"`
+		Cwd     *string            `json:"cwd"`
+		Kind    *WorkGoalCheckKind `json:"kind,omitempty"`
+	} `json:"check,omitempty"`
+	Ended       *string             `json:"ended"`
+	EndedAt     *time.Time          `json:"ended_at"`
+	Id          *openapi_types.UUID `json:"id,omitempty"`
+	StartedAt   *time.Time          `json:"started_at,omitempty"`
+	Status      *WorkGoalStatus     `json:"status,omitempty"`
+	Target      *string             `json:"target,omitempty"`
+	WorkspaceId *openapi_types.UUID `json:"workspace_id"`
+}
+
+// WorkGoalCheckKind defines model for WorkGoal.Check.Kind.
+type WorkGoalCheckKind string
+
+// WorkGoalStatus defines model for WorkGoal.Status.
+type WorkGoalStatus string
+
+// WorkGoalAttempt defines model for WorkGoalAttempt.
+type WorkGoalAttempt struct {
+	CheckExitCode *int                   `json:"check_exit_code"`
+	EndedAt       *time.Time             `json:"ended_at"`
+	Evidence      *string                `json:"evidence"`
+	N             *int                   `json:"n,omitempty"`
+	Result        *WorkGoalAttemptResult `json:"result"`
+	RunId         *openapi_types.UUID    `json:"run_id"`
+	StartedAt     *time.Time             `json:"started_at,omitempty"`
+}
+
+// WorkGoalAttemptResult defines model for WorkGoalAttempt.Result.
+type WorkGoalAttemptResult string
+
+// WorkGoalRequest defines model for WorkGoalRequest.
+type WorkGoalRequest struct {
+	CapSec *int `json:"cap_sec,omitempty"`
+
+	// Check `command`: met when the platform runs `command` (in `cwd` when given) on the Chat's machine after an attempt and it exits 0. `agent` (default): met when the agent's answer ends with `GOAL: MET`.
+	Check *struct {
+		Command *string                   `json:"command,omitempty"`
+		Cwd     *string                   `json:"cwd,omitempty"`
+		Kind    *WorkGoalRequestCheckKind `json:"kind,omitempty"`
+	} `json:"check,omitempty"`
+
+	// RunOptions What each attempt's run is sent with, as a Chat follow-up would be.
+	RunOptions *struct {
+		AccountId       *string `json:"account_id,omitempty"`
+		Model           *string `json:"model,omitempty"`
+		PermissionMode  *string `json:"permission_mode,omitempty"`
+		ReasoningEffort *string `json:"reasoning_effort,omitempty"`
+	} `json:"run_options,omitempty"`
+	Target string `json:"target"`
+}
+
+// WorkGoalRequestCheckKind defines model for WorkGoalRequest.Check.Kind.
+type WorkGoalRequestCheckKind string
+
+// WorkPage defines model for WorkPage.
+type WorkPage struct {
+	// Body The page's Markdown text.
+	Body            string              `json:"body"`
+	CreatedAt       *time.Time          `json:"created_at,omitempty"`
+	CreatedByUserId *openapi_types.UUID `json:"created_by_user_id"`
+	Id              openapi_types.UUID  `json:"id"`
+
+	// Permissions What the caller may do with the page.
+	Permissions WorkPagePermissions `json:"permissions"`
+	ProjectId   *openapi_types.UUID `json:"project_id"`
+
+	// Revision Grows by one with every saved change; send it back as `base_revision`.
+	Revision int `json:"revision"`
+
+	// Starter The template the page started from.
+	Starter         *string             `json:"starter"`
+	Title           string              `json:"title"`
+	UpdatedAt       *time.Time          `json:"updated_at,omitempty"`
+	UpdatedByUserId *openapi_types.UUID `json:"updated_by_user_id"`
+	Visibility      WorkPageVisibility  `json:"visibility"`
+	WorkspaceId     openapi_types.UUID  `json:"workspace_id"`
+}
+
+// WorkPageVisibility defines model for WorkPage.Visibility.
+type WorkPageVisibility string
+
+// WorkPageComment defines model for WorkPageComment.
+type WorkPageComment struct {
+	AuthorUserId *openapi_types.UUID `json:"author_user_id"`
+	Body         string              `json:"body"`
+	CreatedAt    *time.Time          `json:"created_at,omitempty"`
+	Id           openapi_types.UUID  `json:"id"`
+
+	// Quote The passage of the page the comment is about.
+	Quote      *string    `json:"quote"`
+	Resolved   bool       `json:"resolved"`
+	ResolvedAt *time.Time `json:"resolved_at"`
+	UpdatedAt  *time.Time `json:"updated_at,omitempty"`
+}
+
+// WorkPageFile defines model for WorkPageFile.
+type WorkPageFile struct {
+	ByteSize         int                 `json:"byte_size"`
+	ContentType      string              `json:"content_type"`
+	CreatedAt        *time.Time          `json:"created_at,omitempty"`
+	Id               openapi_types.UUID  `json:"id"`
+	Name             string              `json:"name"`
+	Sha256           string              `json:"sha256"`
+	State            WorkPageFileState   `json:"state"`
+	UploadedByUserId *openapi_types.UUID `json:"uploaded_by_user_id"`
+}
+
+// WorkPageFileState defines model for WorkPageFile.State.
+type WorkPageFileState string
+
+// WorkPageFileUpload Where to PUT the file's bytes. Send exactly these headers; the store refuses bytes whose SHA-256 differs from the announced one.
+type WorkPageFileUpload struct {
+	ExpiresAt time.Time         `json:"expires_at"`
+	Headers   map[string]string `json:"headers"`
+	Url       string            `json:"url"`
+}
+
+// WorkPageInput defines model for WorkPageInput.
+type WorkPageInput struct {
+	Body    *string               `json:"body,omitempty"`
+	Starter *WorkPageInputStarter `json:"starter,omitempty"`
+	Title   *string               `json:"title,omitempty"`
+}
+
+// WorkPageInputStarter defines model for WorkPageInput.Starter.
+type WorkPageInputStarter string
+
+// WorkPagePermissions What the caller may do with the page.
+type WorkPagePermissions struct {
+	Comment bool `json:"comment"`
+
+	// Edit Save changes and place or remove files.
+	Edit bool `json:"edit"`
+
+	// Manage Share, move and delete the page.
+	Manage bool `json:"manage"`
+}
+
+// WorkPageSharing defines model for WorkPageSharing.
+type WorkPageSharing struct {
+	// Members The people a private page is shared with. They must reach the page's workspace.
+	Members []struct {
+		Role   WorkPageSharingMembersRole `json:"role"`
+		UserId openapi_types.UUID         `json:"user_id"`
+	} `json:"members"`
+	Visibility WorkPageSharingVisibility `json:"visibility"`
+}
+
+// WorkPageSharingMembersRole defines model for WorkPageSharing.Members.Role.
+type WorkPageSharingMembersRole string
+
+// WorkPageSharingVisibility defines model for WorkPageSharing.Visibility.
+type WorkPageSharingVisibility string
+
+// WorkPageSummary defines model for WorkPageSummary.
+type WorkPageSummary struct {
+	CreatedAt       *time.Time          `json:"created_at,omitempty"`
+	CreatedByUserId *openapi_types.UUID `json:"created_by_user_id"`
+
+	// Excerpt The first 160 characters of the text.
+	Excerpt         string                    `json:"excerpt"`
+	Id              openapi_types.UUID        `json:"id"`
+	ProjectId       *openapi_types.UUID       `json:"project_id"`
+	Revision        int                       `json:"revision"`
+	Starter         *string                   `json:"starter"`
+	Title           string                    `json:"title"`
+	UpdatedAt       *time.Time                `json:"updated_at,omitempty"`
+	UpdatedByUserId *openapi_types.UUID       `json:"updated_by_user_id"`
+	Visibility      WorkPageSummaryVisibility `json:"visibility"`
+	WorkspaceId     openapi_types.UUID        `json:"workspace_id"`
+}
+
+// WorkPageSummaryVisibility defines model for WorkPageSummary.Visibility.
+type WorkPageSummaryVisibility string
+
+// WorkPageVersion defines model for WorkPageVersion.
+type WorkPageVersion struct {
+	AuthorUserId *openapi_types.UUID `json:"author_user_id"`
+	Body         string              `json:"body"`
+	CreatedAt    *time.Time          `json:"created_at,omitempty"`
+	Excerpt      string              `json:"excerpt"`
+	Id           openapi_types.UUID  `json:"id"`
+	Revision     int                 `json:"revision"`
+	Title        string              `json:"title"`
+	UpdatedAt    *time.Time          `json:"updated_at,omitempty"`
+}
+
+// WorkPageVersionSummary defines model for WorkPageVersionSummary.
+type WorkPageVersionSummary struct {
+	AuthorUserId *openapi_types.UUID `json:"author_user_id"`
+	CreatedAt    *time.Time          `json:"created_at,omitempty"`
+	Excerpt      string              `json:"excerpt"`
+	Id           openapi_types.UUID  `json:"id"`
+	Revision     int                 `json:"revision"`
+	Title        string              `json:"title"`
+	UpdatedAt    *time.Time          `json:"updated_at,omitempty"`
+}
+
+// WorkPlan defines model for WorkPlan.
+type WorkPlan struct {
+	Decisions *[]struct {
+		Id       string    `json:"id"`
+		Options  *[]string `json:"options,omitempty"`
+		Question string    `json:"question"`
+	} `json:"decisions,omitempty"`
+	Tasks *[]struct {
+		DependsOn *[]string            `json:"dependsOn,omitempty"`
+		Detail    *string              `json:"detail,omitempty"`
+		DoneWhen  *string              `json:"doneWhen,omitempty"`
+		Id        string               `json:"id"`
+		Next      *string              `json:"next,omitempty"`
+		Role      *string              `json:"role,omitempty"`
+		Status    *WorkPlanTasksStatus `json:"status,omitempty"`
+		Title     string               `json:"title"`
+	} `json:"tasks,omitempty"`
+}
+
+// WorkPlanTasksStatus defines model for WorkPlan.Tasks.Status.
+type WorkPlanTasksStatus string
+
+// WorkRole defines model for WorkRole.
+type WorkRole struct {
+	Effort       *string      `json:"effort,omitempty"`
+	Harness      string       `json:"harness"`
+	Id           string       `json:"id"`
+	Instructions *string      `json:"instructions,omitempty"`
+	Model        *string      `json:"model,omitempty"`
+	Name         string       `json:"name"`
+	Team         WorkRoleTeam `json:"team"`
+}
+
+// WorkRoleTeam defines model for WorkRole.Team.
+type WorkRoleTeam string
+
+// WorkRoleSet defines model for WorkRoleSet.
+type WorkRoleSet struct {
+	BuiltIn  *bool       `json:"built_in,omitempty"`
+	Revision *int        `json:"revision,omitempty"`
+	Roles    *[]WorkRole `json:"roles,omitempty"`
+}
+
+// WorkStaleRevision defines model for WorkStaleRevision.
+type WorkStaleRevision struct {
+	Current *map[string]interface{} `json:"current"`
+	Error   *struct {
+		Code      *string `json:"code,omitempty"`
+		Message   *string `json:"message,omitempty"`
+		Retryable *bool   `json:"retryable,omitempty"`
+	} `json:"error,omitempty"`
+	Ok *WorkStaleRevisionOk `json:"ok,omitempty"`
+}
+
+// WorkStaleRevisionOk defines model for WorkStaleRevision.Ok.
+type WorkStaleRevisionOk bool
+
 // Workspace A logical namespace that groups computers and shared resources
 type Workspace struct {
 	// ComputerCount Number of computers in this workspace
@@ -3475,6 +4524,11 @@ type CompleteOnboardingTourJSONBody struct {
 // CompleteOnboardingTourJSONBodyClient defines parameters for CompleteOnboardingTour.
 type CompleteOnboardingTourJSONBodyClient string
 
+// GetCodexAccountModelTiersParams defines parameters for GetCodexAccountModelTiers.
+type GetCodexAccountModelTiersParams struct {
+	WorkspaceId *openapi_types.UUID `form:"workspace_id,omitempty" json:"workspace_id,omitempty"`
+}
+
 // CreateApiKeyJSONBody defines parameters for CreateApiKey.
 type CreateApiKeyJSONBody struct {
 	AllowedIps     *[]string  `json:"allowed_ips,omitempty"`
@@ -3578,15 +4632,77 @@ type VerifyAccessTokenJSONBody struct {
 	Token string `json:"token"`
 }
 
+// ListCanvasWorksParams defines parameters for ListCanvasWorks.
+type ListCanvasWorksParams struct {
+	WorkspaceId *openapi_types.UUID           `form:"workspace_id,omitempty" json:"workspace_id,omitempty"`
+	ProjectId   *openapi_types.UUID           `form:"project_id,omitempty" json:"project_id,omitempty"`
+	Chat        *string                       `form:"chat,omitempty" json:"chat,omitempty"`
+	Deleted     *ListCanvasWorksParamsDeleted `form:"deleted,omitempty" json:"deleted,omitempty"`
+}
+
+// ListCanvasWorksParamsDeleted defines parameters for ListCanvasWorks.
+type ListCanvasWorksParamsDeleted string
+
+// CreateCanvasWorkJSONBody defines parameters for CreateCanvasWork.
+type CreateCanvasWorkJSONBody struct {
+	Id          *string                   `json:"id,omitempty"`
+	Pages       *[]map[string]interface{} `json:"pages,omitempty"`
+	ProjectId   *openapi_types.UUID       `json:"project_id,omitempty"`
+	SessionId   *string                   `json:"session_id,omitempty"`
+	Title       *string                   `json:"title,omitempty"`
+	WorkspaceId openapi_types.UUID        `json:"workspace_id"`
+}
+
+// PutCanvasFrameJSONBody defines parameters for PutCanvasFrame.
+type PutCanvasFrameJSONBody struct {
+	ExpectedRevision *int                   `json:"expected_revision,omitempty"`
+	Frame            map[string]interface{} `json:"frame"`
+	MutationId       *string                `json:"mutation_id,omitempty"`
+	SessionId        *string                `json:"session_id,omitempty"`
+	TurnId           *string                `json:"turn_id,omitempty"`
+}
+
 // ListComputersParams defines parameters for ListComputers.
 type ListComputersParams struct {
 	// TenantId Filter by tenant (admin only)
 	TenantId *openapi_types.UUID `form:"tenant_id,omitempty" json:"tenant_id,omitempty"`
-	Limit    *LimitParam         `form:"limit,omitempty" json:"limit,omitempty"`
 
-	// Cursor Opaque pagination cursor from a previous response
-	Cursor *CursorParam `form:"cursor,omitempty" json:"cursor,omitempty"`
+	// Limit Page size, 1 to 200 (larger values are clamped). Absent means every match.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Rows to skip. Every sort ends in an `id` tiebreak, so pages are stable.
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// Status One or several states, comma separated (`running,stopped`) or repeated (`status[]=running`). A state no computer has matches nothing.
+	Status *string `form:"status,omitempty" json:"status,omitempty"`
+
+	// Q Case-insensitive substring of name or slug, or a prefix of the id. `%` and `_` match themselves. At most 100 bytes.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Sort `created` (default), `name` (numeric-aware: `web-2` before `web-10`) or `status`; the `name-asc` / `created-desc` spelling is also accepted.
+	Sort *ListComputersParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// Order `asc` or `desc`. Default `desc` for `created`, `asc` otherwise.
+	Order *ListComputersParamsOrder `form:"order,omitempty" json:"order,omitempty"`
 }
+
+// ListComputersParamsSort defines parameters for ListComputers.
+type ListComputersParamsSort string
+
+// ListComputersParamsOrder defines parameters for ListComputers.
+type ListComputersParamsOrder string
+
+// BulkComputerActionJSONBody defines parameters for BulkComputerAction.
+type BulkComputerActionJSONBody struct {
+	Action BulkComputerActionJSONBodyAction `json:"action"`
+
+	// Confirm Required for `delete`; must equal the number of ids sent (422 `CONFIRMATION_REQUIRED` otherwise).
+	Confirm *int                 `json:"confirm,omitempty"`
+	Ids     []openapi_types.UUID `json:"ids"`
+}
+
+// BulkComputerActionJSONBodyAction defines parameters for BulkComputerAction.
+type BulkComputerActionJSONBodyAction string
 
 // UpdateAutoStopJSONBody defines parameters for UpdateAutoStop.
 type UpdateAutoStopJSONBody struct {
@@ -3795,27 +4911,6 @@ type UploadFileMultipartBody struct {
 	Path *string `json:"path,omitempty"`
 }
 
-// WriteFileJSONBody defines parameters for WriteFile.
-type WriteFileJSONBody struct {
-	// Append Append to the file instead of overwriting it
-	Append *bool `json:"append,omitempty"`
-
-	// Content File content. Plain UTF-8 text by default; Base64-encoded bytes when `encoding` is `base64`.
-	Content string `json:"content"`
-
-	// Encoding Encoding of the `content` field
-	Encoding *WriteFileJSONBodyEncoding `json:"encoding,omitempty"`
-
-	// Mode Optional Unix permissions to set on a newly created file. Ignored if the file already exists.
-	Mode *string `json:"mode,omitempty"`
-
-	// Path Absolute destination path inside the computer
-	Path string `json:"path"`
-}
-
-// WriteFileJSONBodyEncoding defines parameters for WriteFile.
-type WriteFileJSONBodyEncoding string
-
 // ConfigureOsaJSONBody defines parameters for ConfigureOsa.
 type ConfigureOsaJSONBody map[string]interface{}
 
@@ -3894,6 +4989,85 @@ type ListCreditTransactionsParams struct {
 	// To Inclusive upper bound on `inserted_at`, RFC3339.
 	To *time.Time `form:"to,omitempty" json:"to,omitempty"`
 }
+
+// GetCreditUsageParams defines parameters for GetCreditUsage.
+type GetCreditUsageParams struct {
+	// From Inclusive lower bound, RFC3339. Defaults to 30 days before now.
+	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Exclusive upper bound, RFC3339. Defaults to now. Must be after `from`.
+	To *time.Time `form:"to,omitempty" json:"to,omitempty"`
+}
+
+// CyberChatCompletionsNoV1JSONBody defines parameters for CyberChatCompletionsNoV1.
+type CyberChatCompletionsNoV1JSONBody map[string]interface{}
+
+// EnableCyberJSONBody defines parameters for EnableCyber.
+type EnableCyberJSONBody struct {
+	Accept       EnableCyberJSONBodyAccept `json:"accept"`
+	TermsVersion string                    `json:"terms_version"`
+}
+
+// EnableCyberJSONBodyAccept defines parameters for EnableCyber.
+type EnableCyberJSONBodyAccept bool
+
+// CreateCyberKeyJSONBody defines parameters for CreateCyberKey.
+type CreateCyberKeyJSONBody struct {
+	MonthlyBudgetCredits *interface{} `json:"monthly_budget_credits"`
+	Name                 *string      `json:"name,omitempty"`
+}
+
+// UpdateCyberKeyJSONBody defines parameters for UpdateCyberKey.
+type UpdateCyberKeyJSONBody struct {
+	MonthlyBudgetCredits *interface{} `json:"monthly_budget_credits"`
+}
+
+// GetCyberModelStatsParams defines parameters for GetCyberModelStats.
+type GetCyberModelStatsParams struct {
+	Window *GetCyberModelStatsParamsWindow `form:"window,omitempty" json:"window,omitempty"`
+}
+
+// GetCyberModelStatsParamsWindow defines parameters for GetCyberModelStats.
+type GetCyberModelStatsParamsWindow string
+
+// ListCyberRequestsParams defines parameters for ListCyberRequests.
+type ListCyberRequestsParams struct {
+	From      *openapi_types.Date `form:"from,omitempty" json:"from,omitempty"`
+	To        *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+	ChatId    *string             `form:"chat_id,omitempty" json:"chat_id,omitempty"`
+	ProjectId *openapi_types.UUID `form:"project_id,omitempty" json:"project_id,omitempty"`
+	KeyId     *openapi_types.UUID `form:"key_id,omitempty" json:"key_id,omitempty"`
+	RunId     *openapi_types.UUID `form:"run_id,omitempty" json:"run_id,omitempty"`
+	Model     *string             `form:"model,omitempty" json:"model,omitempty"`
+	Cursor    *string             `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit     *int                `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// CyberResponsesNoV1JSONBody defines parameters for CyberResponsesNoV1.
+type CyberResponsesNoV1JSONBody map[string]interface{}
+
+// GetCyberUsageParams defines parameters for GetCyberUsage.
+type GetCyberUsageParams struct {
+	GroupBy *GetCyberUsageParamsGroupBy `form:"group_by,omitempty" json:"group_by,omitempty"`
+
+	// From Default 29 days before `to`
+	From *openapi_types.Date `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Default today (UTC)
+	To *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+}
+
+// GetCyberUsageParamsGroupBy defines parameters for GetCyberUsage.
+type GetCyberUsageParamsGroupBy string
+
+// CyberChatCompletionsJSONBody defines parameters for CyberChatCompletions.
+type CyberChatCompletionsJSONBody map[string]interface{}
+
+// CyberMessagesJSONBody defines parameters for CyberMessages.
+type CyberMessagesJSONBody map[string]interface{}
+
+// CyberResponsesJSONBody defines parameters for CyberResponses.
+type CyberResponsesJSONBody map[string]interface{}
 
 // ListDatabasesParams defines parameters for ListDatabases.
 type ListDatabasesParams struct {
@@ -3989,6 +5163,47 @@ type RollbackDeploymentParams struct {
 // GetDeploymentRuntimeInstanceLogsParams defines parameters for GetDeploymentRuntimeInstanceLogs.
 type GetDeploymentRuntimeInstanceLogsParams struct {
 	Lines *int `form:"lines,omitempty" json:"lines,omitempty"`
+}
+
+// IngestDesktopTelemetryJSONBody defines parameters for IngestDesktopTelemetry.
+type IngestDesktopTelemetryJSONBody struct {
+	App       map[string]interface{}               `json:"app"`
+	Events    []map[string]interface{}             `json:"events"`
+	InstallId openapi_types.UUID                   `json:"install_id"`
+	Os        map[string]interface{}               `json:"os"`
+	RunId     openapi_types.UUID                   `json:"run_id"`
+	Schema    IngestDesktopTelemetryJSONBodySchema `json:"schema"`
+	SentAt    *time.Time                           `json:"sent_at,omitempty"`
+	UserId    *string                              `json:"user_id"`
+}
+
+// IngestDesktopTelemetryJSONBodySchema defines parameters for IngestDesktopTelemetry.
+type IngestDesktopTelemetryJSONBodySchema int
+
+// GetEngineSyncLedgerParams defines parameters for GetEngineSyncLedger.
+type GetEngineSyncLedgerParams struct {
+	// Workspace Engine workspace id or slug; forwarded as the canonical id
+	Workspace string `form:"workspace" json:"workspace"`
+	Limit     *int   `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Before A sequence from next_cursor
+	Before *string                          `form:"before,omitempty" json:"before,omitempty"`
+	Table  *string                          `form:"table,omitempty" json:"table,omitempty"`
+	Origin *GetEngineSyncLedgerParamsOrigin `form:"origin,omitempty" json:"origin,omitempty"`
+}
+
+// GetEngineSyncLedgerParamsOrigin defines parameters for GetEngineSyncLedger.
+type GetEngineSyncLedgerParamsOrigin string
+
+// GetEngineSyncRunsParams defines parameters for GetEngineSyncRuns.
+type GetEngineSyncRunsParams struct {
+	// Workspace Engine workspace id or slug; forwarded as the canonical id
+	Workspace string  `form:"workspace" json:"workspace"`
+	PeerId    *string `form:"peer_id,omitempty" json:"peer_id,omitempty"`
+	Limit     *int    `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Before A run id from next_cursor
+	Before *string `form:"before,omitempty" json:"before,omitempty"`
 }
 
 // GithubWebhookJSONBody defines parameters for GithubWebhook.
@@ -4102,6 +5317,95 @@ type GetProjectAuthStatusParams struct {
 // GetProjectAuthStatusParamsResourceType defines parameters for GetProjectAuthStatus.
 type GetProjectAuthStatusParamsResourceType string
 
+// ListRunnerHostsParams defines parameters for ListRunnerHosts.
+type ListRunnerHostsParams struct {
+	Scope *ListRunnerHostsParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+}
+
+// ListRunnerHostsParamsScope defines parameters for ListRunnerHosts.
+type ListRunnerHostsParamsScope string
+
+// UpsertRunnerHostJSONBody defines parameters for UpsertRunnerHost.
+type UpsertRunnerHostJSONBody struct {
+	Arch            *string                 `json:"arch,omitempty"`
+	Capabilities    *map[string]interface{} `json:"capabilities,omitempty"`
+	Fingerprint     string                  `json:"fingerprint"`
+	Name            string                  `json:"name"`
+	Os              *string                 `json:"os,omitempty"`
+	RunnerVersion   *string                 `json:"runner_version,omitempty"`
+	TerminalHistory *bool                   `json:"terminal_history,omitempty"`
+}
+
+// QueueRunnerHostCommandJSONBody defines parameters for QueueRunnerHostCommand.
+type QueueRunnerHostCommandJSONBody struct {
+	ChatId  string                             `json:"chat_id"`
+	Harness *string                            `json:"harness,omitempty"`
+	Kind    QueueRunnerHostCommandJSONBodyKind `json:"kind"`
+	Model   *string                            `json:"model,omitempty"`
+
+	// Text Non-empty
+	Text string `json:"text"`
+}
+
+// QueueRunnerHostCommandJSONBodyKind defines parameters for QueueRunnerHostCommand.
+type QueueRunnerHostCommandJSONBodyKind string
+
+// ClaimNextRunnerHostCommandParams defines parameters for ClaimNextRunnerHostCommand.
+type ClaimNextRunnerHostCommandParams struct {
+	Wait *int `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// FinishRunnerHostCommandJSONBody defines parameters for FinishRunnerHostCommand.
+type FinishRunnerHostCommandJSONBody struct {
+	Error  *string                               `json:"error,omitempty"`
+	RunId  *string                               `json:"run_id,omitempty"`
+	Status FinishRunnerHostCommandJSONBodyStatus `json:"status"`
+}
+
+// FinishRunnerHostCommandJSONBodyStatus defines parameters for FinishRunnerHostCommand.
+type FinishRunnerHostCommandJSONBodyStatus string
+
+// PutRunnerHostInventoryJSONBody defines parameters for PutRunnerHostInventory.
+type PutRunnerHostInventoryJSONBody struct {
+	Inventory map[string]interface{} `json:"inventory"`
+}
+
+// UpsertLocalRunJSONBody defines parameters for UpsertLocalRun.
+type UpsertLocalRunJSONBody struct {
+	CanceledAt       *time.Time                    `json:"canceled_at,omitempty"`
+	ChatId           *string                       `json:"chat_id,omitempty"`
+	ErrorCode        *string                       `json:"error_code,omitempty"`
+	ErrorMessage     *string                       `json:"error_message,omitempty"`
+	ExitCode         *int                          `json:"exit_code,omitempty"`
+	FinishedAt       *time.Time                    `json:"finished_at,omitempty"`
+	HarnessSessionId *string                       `json:"harness_session_id,omitempty"`
+	Instruction      *string                       `json:"instruction,omitempty"`
+	Metadata         *map[string]interface{}       `json:"metadata,omitempty"`
+	Model            *string                       `json:"model,omitempty"`
+	Runner           *string                       `json:"runner,omitempty"`
+	StartedAt        *time.Time                    `json:"started_at,omitempty"`
+	Status           *UpsertLocalRunJSONBodyStatus `json:"status,omitempty"`
+	WorkspaceId      *openapi_types.UUID           `json:"workspace_id,omitempty"`
+}
+
+// UpsertLocalRunJSONBodyStatus defines parameters for UpsertLocalRun.
+type UpsertLocalRunJSONBodyStatus string
+
+// UpsertLocalRunItemsJSONBody defines parameters for UpsertLocalRunItems.
+type UpsertLocalRunItemsJSONBody struct {
+	Items []struct {
+		Data *map[string]interface{} `json:"data,omitempty"`
+		Id   string                  `json:"id"`
+		Kind string                  `json:"kind"`
+		Seq  int                     `json:"seq"`
+	} `json:"items"`
+}
+
+// PutRunnerTerminalScrollbackJSONBody defines parameters for PutRunnerTerminalScrollback.
+type PutRunnerTerminalScrollbackJSONBody struct {
+	Content string `json:"content"`
+}
+
 // ListRunsParams defines parameters for ListRuns.
 type ListRunsParams struct {
 	WorkspaceId *openapi_types.UUID       `form:"workspace_id,omitempty" json:"workspace_id,omitempty"`
@@ -4148,6 +5452,12 @@ type GetRunUsageParamsBilledTo string
 type ListRunEventsParams struct {
 	AfterId *openapi_types.UUID `form:"after_id,omitempty" json:"after_id,omitempty"`
 	Limit   *int                `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListRunItemsParams defines parameters for ListRunItems.
+type ListRunItemsParams struct {
+	After *int `form:"after,omitempty" json:"after,omitempty"`
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // ListSandboxTemplatesParams defines parameters for ListSandboxTemplates.
@@ -4312,6 +5622,16 @@ type StreamSandboxTerminalParams struct {
 	Rows      *int   `form:"rows,omitempty" json:"rows,omitempty"`
 }
 
+// CreateSandboxFileTransferUrlJSONBody defines parameters for CreateSandboxFileTransferUrl.
+type CreateSandboxFileTransferUrlJSONBody struct {
+	// Bytes Exact size of the file in bytes (at most 512 MiB).
+	Bytes int    `json:"bytes"`
+	Path  string `json:"path"`
+
+	// Sha256 Lower-case hex SHA-256 of the file.
+	Sha256 string `json:"sha256"`
+}
+
 // CreateStorageMultipartUploadJSONBody defines parameters for CreateStorageMultipartUpload.
 type CreateStorageMultipartUploadJSONBody struct {
 	ContentType *string `json:"content_type,omitempty"`
@@ -4344,6 +5664,17 @@ type PresignStorageObjectJSONBody struct {
 // PresignStorageObjectJSONBodyMethod defines parameters for PresignStorageObject.
 type PresignStorageObjectJSONBodyMethod string
 
+// CreateOrganizationChildJSONBody defines parameters for CreateOrganizationChild.
+type CreateOrganizationChildJSONBody struct {
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+// SetOrganizationParentJSONBody defines parameters for SetOrganizationParent.
+type SetOrganizationParentJSONBody struct {
+	ParentId openapi_types.UUID `json:"parent_id"`
+}
+
 // CreateVolumeJSONBody defines parameters for CreateVolume.
 type CreateVolumeJSONBody struct {
 	Backend CreateVolumeJSONBodyBackend `json:"backend"`
@@ -4359,6 +5690,95 @@ type CreateVolumeJSONBody struct {
 
 // CreateVolumeJSONBodyBackend defines parameters for CreateVolume.
 type CreateVolumeJSONBodyBackend string
+
+// ListWorkPagesParams defines parameters for ListWorkPages.
+type ListWorkPagesParams struct {
+	WorkspaceId *openapi_types.UUID `form:"workspace_id,omitempty" json:"workspace_id,omitempty"`
+	ProjectId   *openapi_types.UUID `form:"project_id,omitempty" json:"project_id,omitempty"`
+}
+
+// CreateWorkPageJSONBody defines parameters for CreateWorkPage.
+type CreateWorkPageJSONBody struct {
+	Body        *string                           `json:"body,omitempty"`
+	ProjectId   *openapi_types.UUID               `json:"project_id,omitempty"`
+	Starter     *CreateWorkPageJSONBodyStarter    `json:"starter,omitempty"`
+	Title       *string                           `json:"title,omitempty"`
+	Visibility  *CreateWorkPageJSONBodyVisibility `json:"visibility,omitempty"`
+	WorkspaceId openapi_types.UUID                `json:"workspace_id"`
+}
+
+// CreateWorkPageJSONBodyStarter defines parameters for CreateWorkPage.
+type CreateWorkPageJSONBodyStarter string
+
+// CreateWorkPageJSONBodyVisibility defines parameters for CreateWorkPage.
+type CreateWorkPageJSONBodyVisibility string
+
+// UpdateWorkPageJSONBody defines parameters for UpdateWorkPage.
+type UpdateWorkPageJSONBody struct {
+	BaseRevision *int                           `json:"base_revision,omitempty"`
+	Body         *string                        `json:"body,omitempty"`
+	Starter      *UpdateWorkPageJSONBodyStarter `json:"starter,omitempty"`
+	Title        *string                        `json:"title,omitempty"`
+}
+
+// UpdateWorkPageJSONBodyStarter defines parameters for UpdateWorkPage.
+type UpdateWorkPageJSONBodyStarter string
+
+// CreateWorkPageCommentJSONBody defines parameters for CreateWorkPageComment.
+type CreateWorkPageCommentJSONBody struct {
+	Body  string  `json:"body"`
+	Quote *string `json:"quote,omitempty"`
+}
+
+// UpdateWorkPageCommentJSONBody defines parameters for UpdateWorkPageComment.
+type UpdateWorkPageCommentJSONBody struct {
+	Body     *string `json:"body,omitempty"`
+	Resolved *bool   `json:"resolved,omitempty"`
+}
+
+// CreateWorkPageFileJSONBody defines parameters for CreateWorkPageFile.
+type CreateWorkPageFileJSONBody struct {
+	ByteSize    int    `json:"byte_size"`
+	ContentType string `json:"content_type"`
+	Name        string `json:"name"`
+	Sha256      string `json:"sha256"`
+}
+
+// MoveWorkPageJSONBody defines parameters for MoveWorkPage.
+type MoveWorkPageJSONBody struct {
+	ProjectId   *openapi_types.UUID `json:"project_id"`
+	WorkspaceId *openapi_types.UUID `json:"workspace_id,omitempty"`
+}
+
+// RestoreWorkPageVersionJSONBody defines parameters for RestoreWorkPageVersion.
+type RestoreWorkPageVersionJSONBody struct {
+	BaseRevision *int `json:"base_revision,omitempty"`
+}
+
+// PutWorkRolesJSONBody defines parameters for PutWorkRoles.
+type PutWorkRolesJSONBody struct {
+	Revision int        `json:"revision"`
+	Roles    []WorkRole `json:"roles"`
+}
+
+// StartWorkCommanderAgentJSONBody defines parameters for StartWorkCommanderAgent.
+type StartWorkCommanderAgentJSONBody struct {
+	Detail    *string `json:"detail,omitempty"`
+	DoneWhen  *string `json:"done_when,omitempty"`
+	MaxAgents *int    `json:"max_agents,omitempty"`
+
+	// OrchestratorChatId The Commander Chat; the Workstream id by default.
+	OrchestratorChatId *string `json:"orchestrator_chat_id,omitempty"`
+	RoleId             string  `json:"role_id"`
+	TaskId             string  `json:"task_id"`
+	Title              string  `json:"title"`
+}
+
+// PutWorkCommanderPlanJSONBody defines parameters for PutWorkCommanderPlan.
+type PutWorkCommanderPlanJSONBody struct {
+	Plan     WorkPlan `json:"plan"`
+	Revision int      `json:"revision"`
+}
 
 // ListWorkspacesParams defines parameters for ListWorkspaces.
 type ListWorkspacesParams struct {
@@ -4438,8 +5858,17 @@ type VerifyRegistrationEmailJSONRequestBody VerifyRegistrationEmailJSONBody
 // VerifyAccessTokenJSONRequestBody defines body for VerifyAccessToken for application/json ContentType.
 type VerifyAccessTokenJSONRequestBody VerifyAccessTokenJSONBody
 
+// CreateCanvasWorkJSONRequestBody defines body for CreateCanvasWork for application/json ContentType.
+type CreateCanvasWorkJSONRequestBody CreateCanvasWorkJSONBody
+
+// PutCanvasFrameJSONRequestBody defines body for PutCanvasFrame for application/json ContentType.
+type PutCanvasFrameJSONRequestBody PutCanvasFrameJSONBody
+
 // CreateComputerJSONRequestBody defines body for CreateComputer for application/json ContentType.
 type CreateComputerJSONRequestBody = ComputerCreate
+
+// BulkComputerActionJSONRequestBody defines body for BulkComputerAction for application/json ContentType.
+type BulkComputerActionJSONRequestBody BulkComputerActionJSONBody
 
 // UpdateComputerJSONRequestBody defines body for UpdateComputer for application/json ContentType.
 type UpdateComputerJSONRequestBody = ComputerUpdate
@@ -4511,7 +5940,7 @@ type StatFileJSONRequestBody StatFileJSONBody
 type UploadFileMultipartRequestBody UploadFileMultipartBody
 
 // WriteFileJSONRequestBody defines body for WriteFile for application/json ContentType.
-type WriteFileJSONRequestBody WriteFileJSONBody
+type WriteFileJSONRequestBody = FileWriteRequest
 
 // MoveComputerJSONRequestBody defines body for MoveComputer for application/json ContentType.
 type MoveComputerJSONRequestBody = MoveRequest
@@ -4543,6 +5972,30 @@ type CreateTerminalJSONRequestBody CreateTerminalJSONBody
 // AttachVolumeJSONRequestBody defines body for AttachVolume for application/json ContentType.
 type AttachVolumeJSONRequestBody AttachVolumeJSONBody
 
+// CyberChatCompletionsNoV1JSONRequestBody defines body for CyberChatCompletionsNoV1 for application/json ContentType.
+type CyberChatCompletionsNoV1JSONRequestBody CyberChatCompletionsNoV1JSONBody
+
+// EnableCyberJSONRequestBody defines body for EnableCyber for application/json ContentType.
+type EnableCyberJSONRequestBody EnableCyberJSONBody
+
+// CreateCyberKeyJSONRequestBody defines body for CreateCyberKey for application/json ContentType.
+type CreateCyberKeyJSONRequestBody CreateCyberKeyJSONBody
+
+// UpdateCyberKeyJSONRequestBody defines body for UpdateCyberKey for application/json ContentType.
+type UpdateCyberKeyJSONRequestBody UpdateCyberKeyJSONBody
+
+// CyberResponsesNoV1JSONRequestBody defines body for CyberResponsesNoV1 for application/json ContentType.
+type CyberResponsesNoV1JSONRequestBody CyberResponsesNoV1JSONBody
+
+// CyberChatCompletionsJSONRequestBody defines body for CyberChatCompletions for application/json ContentType.
+type CyberChatCompletionsJSONRequestBody CyberChatCompletionsJSONBody
+
+// CyberMessagesJSONRequestBody defines body for CyberMessages for application/json ContentType.
+type CyberMessagesJSONRequestBody CyberMessagesJSONBody
+
+// CyberResponsesJSONRequestBody defines body for CyberResponses for application/json ContentType.
+type CyberResponsesJSONRequestBody CyberResponsesJSONBody
+
 // CreateDatabaseJSONRequestBody defines body for CreateDatabase for application/json ContentType.
 type CreateDatabaseJSONRequestBody = CreateDatabaseRequest
 
@@ -4563,6 +6016,9 @@ type PublishDeploymentFromSandboxJSONRequestBody = PublishDeploymentRequest
 
 // RollbackDeploymentJSONRequestBody defines body for RollbackDeployment for application/json ContentType.
 type RollbackDeploymentJSONRequestBody RollbackDeploymentJSONBody
+
+// IngestDesktopTelemetryJSONRequestBody defines body for IngestDesktopTelemetry for application/json ContentType.
+type IngestDesktopTelemetryJSONRequestBody IngestDesktopTelemetryJSONBody
 
 // GithubWebhookJSONRequestBody defines body for GithubWebhook for application/json ContentType.
 type GithubWebhookJSONRequestBody = GithubWebhookJSONBody
@@ -4615,6 +6071,27 @@ type DisableProjectAuthJSONRequestBody = ProjectAuthMutationRequest
 // EnableProjectAuthJSONRequestBody defines body for EnableProjectAuth for application/json ContentType.
 type EnableProjectAuthJSONRequestBody = ProjectAuthMutationRequest
 
+// UpsertRunnerHostJSONRequestBody defines body for UpsertRunnerHost for application/json ContentType.
+type UpsertRunnerHostJSONRequestBody UpsertRunnerHostJSONBody
+
+// QueueRunnerHostCommandJSONRequestBody defines body for QueueRunnerHostCommand for application/json ContentType.
+type QueueRunnerHostCommandJSONRequestBody QueueRunnerHostCommandJSONBody
+
+// FinishRunnerHostCommandJSONRequestBody defines body for FinishRunnerHostCommand for application/json ContentType.
+type FinishRunnerHostCommandJSONRequestBody FinishRunnerHostCommandJSONBody
+
+// PutRunnerHostInventoryJSONRequestBody defines body for PutRunnerHostInventory for application/json ContentType.
+type PutRunnerHostInventoryJSONRequestBody PutRunnerHostInventoryJSONBody
+
+// UpsertLocalRunJSONRequestBody defines body for UpsertLocalRun for application/json ContentType.
+type UpsertLocalRunJSONRequestBody UpsertLocalRunJSONBody
+
+// UpsertLocalRunItemsJSONRequestBody defines body for UpsertLocalRunItems for application/json ContentType.
+type UpsertLocalRunItemsJSONRequestBody UpsertLocalRunItemsJSONBody
+
+// PutRunnerTerminalScrollbackJSONRequestBody defines body for PutRunnerTerminalScrollback for application/json ContentType.
+type PutRunnerTerminalScrollbackJSONRequestBody PutRunnerTerminalScrollbackJSONBody
+
 // CreateRunJSONRequestBody defines body for CreateRun for application/json ContentType.
 type CreateRunJSONRequestBody = CreateRunRequest
 
@@ -4646,7 +6123,7 @@ type UploadFileToSandboxJSONRequestBody = SandboxUploadRequest
 type StatSandboxFileJSONRequestBody StatSandboxFileJSONBody
 
 // WriteSandboxFileJSONRequestBody defines body for WriteSandboxFile for application/json ContentType.
-type WriteSandboxFileJSONRequestBody = SandboxUploadRequest
+type WriteSandboxFileJSONRequestBody = FileWriteRequest
 
 // ForkSandboxJSONRequestBody defines body for ForkSandbox for application/json ContentType.
 type ForkSandboxJSONRequestBody = ForkSandboxRequest
@@ -4675,6 +6152,9 @@ type StartSandboxTemplateJSONRequestBody StartSandboxTemplateJSONBody
 // CreateSandboxTerminalJSONRequestBody defines body for CreateSandboxTerminal for application/json ContentType.
 type CreateSandboxTerminalJSONRequestBody CreateSandboxTerminalJSONBody
 
+// CreateSandboxFileTransferUrlJSONRequestBody defines body for CreateSandboxFileTransferUrl for application/json ContentType.
+type CreateSandboxFileTransferUrlJSONRequestBody CreateSandboxFileTransferUrlJSONBody
+
 // CreateStorageBucketJSONRequestBody defines body for CreateStorageBucket for application/json ContentType.
 type CreateStorageBucketJSONRequestBody = CreateStorageBucketRequest
 
@@ -4687,11 +6167,53 @@ type CompleteStorageMultipartUploadJSONRequestBody CompleteStorageMultipartUploa
 // PresignStorageObjectJSONRequestBody defines body for PresignStorageObject for application/json ContentType.
 type PresignStorageObjectJSONRequestBody PresignStorageObjectJSONBody
 
+// CreateOrganizationChildJSONRequestBody defines body for CreateOrganizationChild for application/json ContentType.
+type CreateOrganizationChildJSONRequestBody CreateOrganizationChildJSONBody
+
+// SetOrganizationParentJSONRequestBody defines body for SetOrganizationParent for application/json ContentType.
+type SetOrganizationParentJSONRequestBody SetOrganizationParentJSONBody
+
 // UpdateSandboxSpendSettingsJSONRequestBody defines body for UpdateSandboxSpendSettings for application/json ContentType.
 type UpdateSandboxSpendSettingsJSONRequestBody = UpdateSandboxSpendSettingsRequest
 
 // CreateVolumeJSONRequestBody defines body for CreateVolume for application/json ContentType.
 type CreateVolumeJSONRequestBody CreateVolumeJSONBody
+
+// CreateWorkGoalJSONRequestBody defines body for CreateWorkGoal for application/json ContentType.
+type CreateWorkGoalJSONRequestBody = WorkGoalRequest
+
+// CreateWorkPageJSONRequestBody defines body for CreateWorkPage for application/json ContentType.
+type CreateWorkPageJSONRequestBody CreateWorkPageJSONBody
+
+// UpdateWorkPageJSONRequestBody defines body for UpdateWorkPage for application/json ContentType.
+type UpdateWorkPageJSONRequestBody UpdateWorkPageJSONBody
+
+// CreateWorkPageCommentJSONRequestBody defines body for CreateWorkPageComment for application/json ContentType.
+type CreateWorkPageCommentJSONRequestBody CreateWorkPageCommentJSONBody
+
+// UpdateWorkPageCommentJSONRequestBody defines body for UpdateWorkPageComment for application/json ContentType.
+type UpdateWorkPageCommentJSONRequestBody UpdateWorkPageCommentJSONBody
+
+// CreateWorkPageFileJSONRequestBody defines body for CreateWorkPageFile for application/json ContentType.
+type CreateWorkPageFileJSONRequestBody CreateWorkPageFileJSONBody
+
+// MoveWorkPageJSONRequestBody defines body for MoveWorkPage for application/json ContentType.
+type MoveWorkPageJSONRequestBody MoveWorkPageJSONBody
+
+// PutWorkPageSharingJSONRequestBody defines body for PutWorkPageSharing for application/json ContentType.
+type PutWorkPageSharingJSONRequestBody = WorkPageSharing
+
+// RestoreWorkPageVersionJSONRequestBody defines body for RestoreWorkPageVersion for application/json ContentType.
+type RestoreWorkPageVersionJSONRequestBody RestoreWorkPageVersionJSONBody
+
+// PutWorkRolesJSONRequestBody defines body for PutWorkRoles for application/json ContentType.
+type PutWorkRolesJSONRequestBody PutWorkRolesJSONBody
+
+// StartWorkCommanderAgentJSONRequestBody defines body for StartWorkCommanderAgent for application/json ContentType.
+type StartWorkCommanderAgentJSONRequestBody StartWorkCommanderAgentJSONBody
+
+// PutWorkCommanderPlanJSONRequestBody defines body for PutWorkCommanderPlan for application/json ContentType.
+type PutWorkCommanderPlanJSONRequestBody PutWorkCommanderPlanJSONBody
 
 // CreateWorkspaceJSONRequestBody defines body for CreateWorkspace for application/json ContentType.
 type CreateWorkspaceJSONRequestBody = WorkspaceCreateRequest

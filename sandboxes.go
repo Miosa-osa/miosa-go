@@ -28,9 +28,18 @@ type SandboxesService struct {
 // CreateSandboxInput is the request body for Create. Template defaults to
 // "miosa-sandbox" when empty.
 type CreateSandboxInput struct {
-	Name       string       `json:"name,omitempty"`
-	Size       ComputerSize `json:"size,omitempty"` // SizeXS | SizeSmall | SizeMedium | SizeLarge | SizeXL
-	TemplateID string       `json:"template_id,omitempty"`
+	Name          string       `json:"name,omitempty"`
+	Size          ComputerSize `json:"size,omitempty"` // SizeXS | SizeSmall | SizeMedium | SizeLarge | SizeXL | SizeCustom
+	CPUTier       CPUTier      `json:"cpu_tier,omitempty"`
+	DedicatedVCPU *bool        `json:"dedicated_vcpu,omitempty"`
+	VCPUs         int          `json:"vcpus,omitempty"`
+	MemoryGiB     int          `json:"memory_gib,omitempty"`
+	AutoWake      *bool        `json:"auto_wake,omitempty"`
+	TemplateID    string       `json:"template_id,omitempty"`
+	// Image passes an OCI/OS image name directly to SOMA (e.g. "ubuntu:24.04").
+	Image string `json:"image,omitempty"`
+	// SnapshotID forks/restores a sandbox directly from a snapshot on POST /sandboxes.
+	SnapshotID string `json:"snapshot_id,omitempty"`
 	// Template is a compatibility alias for TemplateID.
 	Template string `json:"-"`
 	// Runtime selects the sandbox runtime: RuntimeFirecracker, RuntimeSOMA, or
@@ -138,6 +147,9 @@ type Sandbox struct {
 	State               string                   `json:"state"`
 	TemplateID          string                   `json:"template_id"`
 	Size                ComputerSize             `json:"size"`
+	CPUTier             CPUTier                  `json:"cpu_tier,omitempty"`
+	VCPUs               int                      `json:"vcpus,omitempty"`
+	MemoryGiB           int                      `json:"memory_gib,omitempty"`
 	ResourceContract    *SandboxResourceContract `json:"resource_contract"`
 	CPUCount            int                      `json:"cpu_count"`
 	MemoryMB            int                      `json:"memory_mb"`
@@ -174,6 +186,13 @@ type Sandbox struct {
 type createSandboxRequest struct {
 	Name                string            `json:"name,omitempty"`
 	Size                ComputerSize      `json:"size,omitempty"`
+	CPUTier             CPUTier           `json:"cpu_tier,omitempty"`
+	DedicatedVCPU       *bool             `json:"dedicated_vcpu,omitempty"`
+	VCPUs               int               `json:"vcpus,omitempty"`
+	MemoryGiB           int               `json:"memory_gib,omitempty"`
+	AutoWake            *bool             `json:"auto_wake,omitempty"`
+	Image               string            `json:"image,omitempty"`
+	SnapshotID          string            `json:"snapshot_id,omitempty"`
 	TemplateID          string            `json:"template_id"`
 	RuntimeProfile      string            `json:"runtime_profile,omitempty"`
 	Metadata            map[string]string `json:"metadata,omitempty"`
@@ -378,12 +397,35 @@ func (s *SandboxesService) CreateDetailed(ctx context.Context, input CreateSandb
 		return nil, fmt.Errorf("WaitSeconds must be between 2 and 120, got %d", input.WaitSeconds)
 	}
 
+	metadata := input.Metadata
+	if input.AutoWake != nil {
+		if metadata == nil {
+			metadata = map[string]string{}
+		} else {
+			cloned := make(map[string]string, len(metadata)+1)
+			for k, v := range metadata {
+				cloned[k] = v
+			}
+			metadata = cloned
+		}
+		if _, exists := metadata["auto_wake"]; !exists {
+			metadata["auto_wake"] = strconv.FormatBool(*input.AutoWake)
+		}
+	}
+
 	request := createSandboxRequest{
 		Name:                input.Name,
 		Size:                size,
+		CPUTier:             input.CPUTier,
+		DedicatedVCPU:       input.DedicatedVCPU,
+		VCPUs:               input.VCPUs,
+		MemoryGiB:           input.MemoryGiB,
+		AutoWake:            input.AutoWake,
 		TemplateID:          template,
+		Image:               input.Image,
+		SnapshotID:          input.SnapshotID,
 		RuntimeProfile:      runtimeProfile(input.Runtime),
-		Metadata:            input.Metadata,
+		Metadata:            metadata,
 		Env:                 input.Env,
 		TimeoutSec:          input.TimeoutSec,
 		IdleTimeoutSec:      input.IdleTimeoutSec,
@@ -467,6 +509,23 @@ func (s *SandboxesService) Resume(ctx context.Context, id string) (*Sandbox, err
 func (s *SandboxesService) ResumeWithIdempotency(ctx context.Context, id, idempotencyKey string) (*Sandbox, error) {
 	var response sandboxResponse
 	if err := s.client.postJSONIdempotent(ctx, "/sandboxes/"+id+"/resume", map[string]interface{}{}, &response, idempotencyKey); err != nil {
+		return nil, err
+	}
+	return &response.Data, nil
+}
+
+// Restart power-cycles a running sandbox in place: its disk, packages and enabled services are
+// kept, its running processes are not. The answer's state is "running" when the sandbox is back,
+// or "resuming" or "starting" while the restart is still in progress; poll Get until it settles.
+func (s *SandboxesService) Restart(ctx context.Context, id string) (*Sandbox, error) {
+	return s.lifecycle(ctx, id, "restart", map[string]interface{}{})
+}
+
+// RestartWithIdempotency is Restart with retry protection: a repeat with the same key is
+// answered as the first call was, instead of restarting the sandbox again.
+func (s *SandboxesService) RestartWithIdempotency(ctx context.Context, id, idempotencyKey string) (*Sandbox, error) {
+	var response sandboxResponse
+	if err := s.client.postJSONIdempotent(ctx, "/sandboxes/"+id+"/restart", map[string]interface{}{}, &response, idempotencyKey); err != nil {
 		return nil, err
 	}
 	return &response.Data, nil
@@ -583,8 +642,20 @@ func resolveSandboxSize(input CreateSandboxInput) (ComputerSize, error) {
 		}
 	}
 	requested := input.Size
+	if input.VCPUs != 0 && (input.VCPUs < 1 || input.VCPUs > 32) {
+		return "", fmt.Errorf("vcpus must be between 1 and 32, got %d", input.VCPUs)
+	}
+	if input.MemoryGiB != 0 && (input.MemoryGiB < 1 || input.MemoryGiB > 64) {
+		return "", fmt.Errorf("memory_gib must be between 1 and 64, got %d", input.MemoryGiB)
+	}
+	if input.VCPUs != 0 || input.MemoryGiB != 0 {
+		if requested != "" && requested != SizeCustom {
+			return "", fmt.Errorf("cannot combine named size %q with custom vcpus or memory_gib", requested)
+		}
+		return "", nil
+	}
 	if supplied == 0 {
-		if requested == "" {
+		if requested == "" || requested == SizeCustom {
 			return "", nil
 		}
 		if _, ok := contracts[requested]; !ok {

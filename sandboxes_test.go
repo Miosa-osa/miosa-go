@@ -320,3 +320,28 @@ func TestSandboxesDeployDockerSetsDeploymentType(t *testing.T) {
 		t.Fatalf("unexpected result: %#v", result)
 	}
 }
+
+func TestSandboxesRestartPostsRestartWithItsIdempotencyKey(t *testing.T) {
+	var keys []string
+	mux := http.NewServeMux()
+	mux.HandleFunc("/sandboxes/sbx_123/restart", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			t.Fatalf("restart method = %s, want POST", r.Method)
+		}
+		keys = append(keys, r.Header.Get("Idempotency-Key"))
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"data": map[string]interface{}{"id": "sbx_123", "state": "running"},
+		})
+	})
+
+	client := newTestClient(t, mux)
+	if sandbox, err := client.Sandboxes.Restart(context.Background(), "sbx_123"); err != nil || sandbox.ID != "sbx_123" || sandbox.State != "running" {
+		t.Fatalf("restart = %#v, %v", sandbox, err)
+	}
+	if sandbox, err := client.Sandboxes.RestartWithIdempotency(context.Background(), "sbx_123", "restart-1"); err != nil || sandbox.ID != "sbx_123" {
+		t.Fatalf("restart with key = %#v, %v", sandbox, err)
+	}
+	if len(keys) != 2 || keys[1] != "restart-1" {
+		t.Fatalf("idempotency keys = %#v, want the second to be restart-1", keys)
+	}
+}

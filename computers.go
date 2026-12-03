@@ -2,6 +2,7 @@ package miosa
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -24,6 +25,38 @@ type ComputersService struct {
 	client *Client
 }
 
+func mergeComputerSettings(settings map[string]any, branding *DesktopBranding, autoWake *bool) map[string]any {
+	if branding == nil && autoWake == nil {
+		return settings
+	}
+	out := map[string]any{}
+	for k, v := range settings {
+		out[k] = v
+	}
+	if branding != nil {
+		out["desktop_branding"] = branding
+	}
+	if autoWake != nil {
+		out["auto_wake"] = *autoWake
+	}
+	return out
+}
+
+func normalizeComputerImageInput(input UpdateComputerImageInput) map[string]string {
+	out := map[string]string{}
+	tpl := input.TemplateID
+	if tpl == "" {
+		tpl = input.Image
+	}
+	if tpl != "" {
+		out["template_id"] = tpl
+	}
+	if input.SandboxTemplateID != "" {
+		out["sandbox_template_id"] = input.SandboxTemplateID
+	}
+	return out
+}
+
 // Create provisions a new computer and returns the full resource.
 func (s *ComputersService) Create(ctx context.Context, input CreateComputerInput) (*Computer, error) {
 	if input.SetupFile != "" {
@@ -31,11 +64,94 @@ func (s *ComputersService) Create(ctx context.Context, input CreateComputerInput
 			return nil, err
 		}
 	}
+	input.Settings = mergeComputerSettings(input.Settings, input.Branding, input.AutoWake)
+	if input.Size == SizeCustom {
+		input.Size = ""
+	}
 	var data ComputerData
 	if err := s.client.postJSON(ctx, "/computers", input, &data); err != nil {
 		return nil, err
 	}
 	return s.wrap(data), nil
+}
+
+// Update patches a computer's mutable fields, including write-only env merge-patch.
+func (s *ComputersService) Update(ctx context.Context, id string, input UpdateComputerInput) (*Computer, error) {
+	input.Settings = mergeComputerSettings(input.Settings, input.Branding, input.AutoWake)
+	var data ComputerData
+	if err := s.client.patchJSON(ctx, "/computers/"+id, input, &data); err != nil {
+		return nil, err
+	}
+	return s.wrap(data), nil
+}
+
+// PatchEnv applies a write-only merge-patch to a computer's environment variables.
+func (s *ComputersService) PatchEnv(ctx context.Context, id string, env EnvPatch) (*Computer, error) {
+	return s.Update(ctx, id, UpdateComputerInput{Env: env})
+}
+
+// UpdateImage updates a SOMA computer's backing image in place (POST /computers/:id/image),
+// preserving computer ID, viewer URL, and /opt/user persistent disk.
+func (s *ComputersService) UpdateImage(ctx context.Context, id string, input UpdateComputerImageInput) (*Computer, error) {
+	var data ComputerData
+	if err := s.client.postJSON(ctx, fmt.Sprintf("/computers/%s/image", url.PathEscape(id)), normalizeComputerImageInput(input), &data); err != nil {
+		return nil, err
+	}
+	return s.wrap(data), nil
+}
+
+// Clone clones an existing computer by ID (POST /computers/:id/clone).
+func (s *ComputersService) Clone(ctx context.Context, id string, opts map[string]interface{}) (*Computer, error) {
+	if opts == nil {
+		opts = map[string]interface{}{}
+	}
+	var raw json.RawMessage
+	path := fmt.Sprintf("/computers/%s/clone", url.PathEscape(id))
+	if err := s.client.postJSON(ctx, path, opts, &raw); err != nil {
+		return nil, err
+	}
+	var wrapper struct {
+		Data ComputerData `json:"data"`
+	}
+	if err := json.Unmarshal(raw, &wrapper); err == nil && wrapper.Data.ID != "" {
+		return s.wrap(wrapper.Data), nil
+	}
+	var data ComputerData
+	if err := json.Unmarshal(raw, &data); err != nil {
+		return nil, err
+	}
+	return s.wrap(data), nil
+}
+
+// Fork spawns 1..16 independent COW forks of a running SOMA computer (POST /computers/:id/fork).
+func (s *ComputersService) Fork(ctx context.Context, id string, input ForkComputerInput) (*ForkComputerResult, error) {
+	if input.Count != 0 && (input.Count < 1 || input.Count > 16) {
+		return nil, fmt.Errorf("count must be between 1 and 16, got %d", input.Count)
+	}
+	var out ForkComputerResult
+	if err := s.client.postJSON(ctx, fmt.Sprintf("/computers/%s/fork", url.PathEscape(id)), input, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// PatchComputerEnv applies a write-only env merge-patch to a computer.
+func (c *Client) PatchComputerEnv(ctx context.Context, id string, env EnvPatch) (*Computer, error) {
+	return c.Computers.PatchEnv(ctx, id, env)
+}
+
+// UpdateComputerImage updates a SOMA computer's backing image in place.
+func (c *Client) UpdateComputerImage(ctx context.Context, id string, input UpdateComputerImageInput) (*Computer, error) {
+	return c.Computers.UpdateImage(ctx, id, input)
+}
+
+// ReapplyBranding reapplies white-label branding to a running computer desktop.
+func (s *ComputersService) ReapplyBranding(ctx context.Context, id string) (*ReapplyBrandingResult, error) {
+	var out ReapplyBrandingResult
+	if err := s.client.postJSON(ctx, fmt.Sprintf("/computers/%s/desktop/branding/reapply", id), map[string]any{}, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // List returns a paginated list of computers.
@@ -368,10 +484,46 @@ func (c *Computer) Move(ctx context.Context, opts map[string]interface{}) (*Comp
 	return c, nil
 }
 
+// UpdateImage updates this SOMA computer's backing image in place (POST /computers/:id/image).
+func (c *Computer) UpdateImage(ctx context.Context, input UpdateComputerImageInput) (*Computer, error) {
+	var data ComputerData
+	if err := c.client.postJSON(ctx, fmt.Sprintf("/computers/%s/image", url.PathEscape(c.ID)), normalizeComputerImageInput(input), &data); err != nil {
+		return nil, err
+	}
+	c.ComputerData = data
+	return c, nil
+}
+
+// PatchEnv applies a write-only merge-patch to this computer's env vars (PATCH /computers/:id).
+func (c *Computer) PatchEnv(ctx context.Context, env EnvPatch) (*Computer, error) {
+	var data ComputerData
+	if err := c.client.patchJSON(ctx, "/computers/"+url.PathEscape(c.ID), UpdateComputerInput{Env: env}, &data); err != nil {
+		return nil, err
+	}
+	c.ComputerData = data
+	return c, nil
+}
+
+// Fork spawns 1..16 independent COW forks of this SOMA computer (POST /computers/:id/fork).
+func (c *Computer) Fork(ctx context.Context, input ForkComputerInput) (*ForkComputerResult, error) {
+	return (&ComputersService{client: c.client}).Fork(ctx, c.ID, input)
+}
+
 // ScreenshotRegion captures a desktop region and returns PNG bytes
 // (POST /computers/:id/desktop/screenshot/region with a JSON body).
 func (c *Computer) ScreenshotRegion(ctx context.Context, x, y, width, height int) ([]byte, error) {
-	body := map[string]int{"x": x, "y": y, "width": width, "height": height}
+	return c.ScreenshotRegionWithOptions(ctx, x, y, width, height, ScreenshotOptions{})
+}
+
+// ScreenshotRegionWithOptions captures a desktop region in PNG or JPEG format.
+func (c *Computer) ScreenshotRegionWithOptions(ctx context.Context, x, y, width, height int, opts ScreenshotOptions) ([]byte, error) {
+	body := map[string]any{"x": x, "y": y, "width": width, "height": height}
+	if opts.Format != "" {
+		body["format"] = string(opts.Format)
+	}
+	if opts.Quality > 0 {
+		body["quality"] = opts.Quality
+	}
 	resp, err := c.client.doWithHeaders(ctx, http.MethodPost,
 		fmt.Sprintf("/computers/%s/desktop/screenshot/region", url.PathEscape(c.ID)),
 		jsonReader(body), nil)

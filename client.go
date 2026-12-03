@@ -22,7 +22,7 @@ const (
 	defaultBaseURL    = "https://api.miosa.ai/api/v1"
 	defaultTimeout    = 60 * time.Second
 	defaultMaxRetries = 3
-	sdkVersion        = "2.3.0" // x-release-please-version
+	sdkVersion        = "2.5.0" // x-release-please-version
 	// maxRetryHint is the longest server retry hint the client waits out
 	// itself. Longer hints are returned to the caller as the error.
 	maxRetryHint = 30 * time.Second
@@ -599,7 +599,7 @@ func (s *CreditsService) Balance(ctx context.Context) (*CreditBalance, error) {
 	return &out, nil
 }
 
-// Usage returns credit consumption for the current billing period.
+// Usage returns the credit usage settled in the last 30 days.
 func (s *CreditsService) Usage(ctx context.Context) (*CreditUsage, error) {
 	var out CreditUsage
 	if err := s.client.getJSON(ctx, "/credits/usage", &out); err != nil {

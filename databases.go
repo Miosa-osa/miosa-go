@@ -34,14 +34,27 @@ type DatabaseListResponse struct {
 
 // CreateDatabaseInput is the request body for POST /databases.
 type CreateDatabaseInput struct {
-	Name           string `json:"name"`
-	Engine         string `json:"engine,omitempty"`
-	Version        string `json:"version,omitempty"`
-	SizeGB         int    `json:"size_gb,omitempty"`
-	IdempotencyKey string `json:"-"`
-	WorkspaceID    string `json:"workspace_id,omitempty"`
-	ProjectID      string `json:"project_id,omitempty"`
-	EnvironmentID  string `json:"environment_id,omitempty"`
+	Name           string                 `json:"name"`
+	Engine         string                 `json:"engine,omitempty"`
+	Version        string                 `json:"version,omitempty"`
+	SizeGB         int                    `json:"size_gb,omitempty"`
+	Autosize       *DatabaseAutosize      `json:"autosize,omitempty"`
+	ScaleToZero    *ScaleToZeroPolicy     `json:"scale_to_zero,omitempty"`
+	WorkloadCaps   *WorkloadCaps          `json:"workload_caps,omitempty"`
+	Metadata       map[string]interface{} `json:"metadata,omitempty"`
+	IdempotencyKey string                 `json:"-"`
+	WorkspaceID    string                 `json:"workspace_id,omitempty"`
+	ProjectID      string                 `json:"project_id,omitempty"`
+	EnvironmentID  string                 `json:"environment_id,omitempty"`
+}
+
+// UpdateDatabaseInput is the request body for PATCH /databases/:id.
+type UpdateDatabaseInput struct {
+	OwnerPrivileges *bool                  `json:"owner_privileges,omitempty"`
+	Autosize        *DatabaseAutosize      `json:"autosize,omitempty"`
+	ScaleToZero     *ScaleToZeroPolicy     `json:"scale_to_zero,omitempty"`
+	WorkloadCaps    *WorkloadCaps          `json:"workload_caps,omitempty"`
+	Metadata        map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // ListDatabasesInput holds optional query parameters for GET /databases.
@@ -102,10 +115,42 @@ func (s *DatabasesService) Get(ctx context.Context, id string) (*DatabaseData, e
 	return &env.Data, nil
 }
 
+func mergeWorkloadCapsMetadata(meta map[string]interface{}, caps *WorkloadCaps) map[string]interface{} {
+	if caps == nil {
+		return meta
+	}
+	out := map[string]interface{}{}
+	for k, v := range meta {
+		out[k] = v
+	}
+	out["workload_caps"] = caps
+	return out
+}
+
 // Create provisions a new managed database.
 func (s *DatabasesService) Create(ctx context.Context, input CreateDatabaseInput) (*DatabaseData, error) {
+	input.Metadata = mergeWorkloadCapsMetadata(input.Metadata, input.WorkloadCaps)
 	var env apiResponse[DatabaseData]
 	if err := s.client.postJSONIdempotent(ctx, "/databases", input, &env, idemKey(input.IdempotencyKey)); err != nil {
+		return nil, err
+	}
+	return &env.Data, nil
+}
+
+// Update patches a database's owner privileges, SOMA autosize, scale-to-zero, or workload caps.
+func (s *DatabasesService) Update(ctx context.Context, id string, input UpdateDatabaseInput) (*DatabaseData, error) {
+	input.Metadata = mergeWorkloadCapsMetadata(input.Metadata, input.WorkloadCaps)
+	var env apiResponse[DatabaseData]
+	if err := s.client.patchJSON(ctx, "/databases/"+id, input, &env); err != nil {
+		return nil, err
+	}
+	return &env.Data, nil
+}
+
+// Wake wakes a SOMA database that scaled to zero.
+func (s *DatabasesService) Wake(ctx context.Context, id string) (*DatabaseData, error) {
+	var env apiResponse[DatabaseData]
+	if err := s.client.postJSON(ctx, "/databases/"+id+"/wake", map[string]any{}, &env); err != nil {
 		return nil, err
 	}
 	return &env.Data, nil

@@ -13,9 +13,24 @@ const (
 	SizeMedium ComputerSize = "medium"
 	SizeLarge  ComputerSize = "large"
 	SizeXL     ComputerSize = "xl"
+	SizeCustom ComputerSize = "custom"
 	// SizeXLarge is retained as a source-compatible alias for SizeXL.
 	SizeXLarge ComputerSize = SizeXL
 )
+
+// CPUTier selects CPU scheduling and billing tier for sandboxes and computers.
+type CPUTier string
+
+// Supported CPU tiers for sandboxes and computers.
+const (
+	CPUTierEco       CPUTier = "eco"
+	CPUTierShared    CPUTier = "shared"
+	CPUTierDedicated CPUTier = "dedicated"
+)
+
+// EnvPatch is a write-only merge-patch map for instance environment variables.
+// A nil value unsets the key; omitted keys remain untouched.
+type EnvPatch map[string]*string
 
 // ComputerStatus is the lifecycle state of a computer.
 type ComputerStatus string
@@ -38,6 +53,11 @@ type ComputerData struct {
 	Status        ComputerStatus     `json:"status"`
 	Visibility    ComputerVisibility `json:"visibility"`
 	TemplateType  string             `json:"template_type"`
+	TemplateID    string             `json:"template_id,omitempty"`
+	CPUTier       CPUTier            `json:"cpu_tier,omitempty"`
+	VCPUs         int                `json:"vcpus,omitempty"`
+	MemoryGiB     int                `json:"memory_gib,omitempty"`
+	CDPURL        string             `json:"cdp_url,omitempty"`
 	Size          ComputerSize       `json:"size"`
 	TenantID      string             `json:"tenant_id"`
 	WorkspaceID   string             `json:"workspace_id"`
@@ -53,15 +73,46 @@ type ComputerData struct {
 	MachineSetup
 }
 
+// ComputerRuntime selects the runtime of a new computer.
+type ComputerRuntime string
+
+const (
+	// ComputerRuntimeSoma asks for SOMA. Only desktop templates run on SOMA.
+	ComputerRuntimeSoma ComputerRuntime = "soma"
+	// ComputerRuntimeFirecracker keeps the computer on Firecracker.
+	ComputerRuntimeFirecracker ComputerRuntime = "firecracker"
+)
+
 // CreateComputerInput is the request body for POST /computers.
 type CreateComputerInput struct {
-	Name         string            `json:"name"`
-	TemplateType string            `json:"template_type,omitempty"`
-	Size         ComputerSize      `json:"size,omitempty"`
-	Metadata     map[string]string `json:"metadata,omitempty"`
+	Name              string            `json:"name"`
+	TemplateType      string            `json:"template_type,omitempty"`
+	TemplateID        string            `json:"template_id,omitempty"`
+	SandboxTemplateID string            `json:"sandbox_template_id,omitempty"`
+	Size              ComputerSize      `json:"size,omitempty"`
+	CPUTier           CPUTier           `json:"cpu_tier,omitempty"`
+	DedicatedVCPU     *bool             `json:"dedicated_vcpu,omitempty"`
+	VCPUs             int               `json:"vcpus,omitempty"`
+	MemoryGiB         int               `json:"memory_gib,omitempty"`
+	Env               map[string]string `json:"env,omitempty"`
+	AutoWake          *bool             `json:"auto_wake,omitempty"`
+	Metadata          map[string]string `json:"metadata,omitempty"`
+	// Runtime picks the runtime that runs the computer; empty leaves it to
+	// the platform default. The API refuses any value other than the
+	// ComputerRuntime constants.
+	Runtime ComputerRuntime `json:"runtime,omitempty"`
 	// AllowProvision opts in to the in-sandbox L3 token carrying the
 	// "provision" scope. Defaults to false on the server when nil.
 	AllowProvision *bool `json:"allow_provision,omitempty"`
+	// Settings persists computer settings including settings.desktop_branding.
+	Settings map[string]any `json:"settings,omitempty"`
+	// Branding is a convenience field merged into Settings["desktop_branding"] before sending.
+	Branding              *DesktopBranding `json:"-"`
+	SelectedApps          []string         `json:"selected_apps,omitempty"`
+	AutoSuspendSec        *int             `json:"auto_suspend_sec,omitempty"`
+	WorkspaceID           string           `json:"workspace_id,omitempty"`
+	ProjectID             string           `json:"project_id,omitempty"`
+	AgentRuntimeProfileID string           `json:"agent_runtime_profile_id,omitempty"`
 	// White-label attribution. Phase 2A — stored as text on the row.
 	ExternalWorkspaceID string `json:"external_workspace_id,omitempty"`
 	ExternalUserID      string `json:"external_user_id,omitempty"`
@@ -158,9 +209,184 @@ type DragInput struct {
 	ToY   int `json:"to_y"`
 }
 
+// DesktopBranding configures white-label desktop appearance on SOMA and Firecracker computers.
+type DesktopBranding struct {
+	ProductName     string `json:"product_name,omitempty"`
+	AgentName       string `json:"agent_name,omitempty"`
+	LogoURL         string `json:"logo_url,omitempty"`
+	FaviconURL      string `json:"favicon_url,omitempty"`
+	WallpaperURL    string `json:"wallpaper_url,omitempty"`
+	PrimaryColor    string `json:"primary_color,omitempty"`
+	BackgroundColor string `json:"background_color,omitempty"`
+	HideBranding    *bool  `json:"hide_branding,omitempty"`
+	CustomDomain    string `json:"custom_domain,omitempty"`
+}
+
+// UpdateComputerInput is the request body for PATCH /computers/:id.
+type UpdateComputerInput struct {
+	Name       string            `json:"name,omitempty"`
+	Visibility string            `json:"visibility,omitempty"`
+	Settings   map[string]any    `json:"settings,omitempty"`
+	Branding   *DesktopBranding  `json:"-"`
+	AIConfig   map[string]any    `json:"ai_config,omitempty"`
+	Metadata   map[string]string `json:"metadata,omitempty"`
+	Env        EnvPatch          `json:"env,omitempty"`
+	AutoWake   *bool             `json:"auto_wake,omitempty"`
+}
+
+// UpdateComputerImageInput is the request body for POST /computers/{id}/image.
+type UpdateComputerImageInput struct {
+	TemplateID        string `json:"template_id,omitempty"`
+	Image             string `json:"-"`
+	SandboxTemplateID string `json:"sandbox_template_id,omitempty"`
+}
+
+// ForkComputerInput is the request body for POST /computers/{id}/fork.
+type ForkComputerInput struct {
+	Name         string `json:"name,omitempty"`
+	Count        int    `json:"count,omitempty"`
+	CheckpointID string `json:"checkpoint_id,omitempty"`
+}
+
+// ForkComputerResult is the response from POST /computers/{id}/fork.
+type ForkComputerResult struct {
+	SourceComputerID string         `json:"source_computer_id,omitempty"`
+	CheckpointID     string         `json:"checkpoint_id,omitempty"`
+	CaptureMS        int64          `json:"capture_ms,omitempty"`
+	WallMS           int64          `json:"wall_ms,omitempty"`
+	Count            int            `json:"count,omitempty"`
+	ForkTimesMS      []int64        `json:"fork_times_ms,omitempty"`
+	Computers        []ComputerData `json:"computers,omitempty"`
+	Computer         *ComputerData  `json:"computer,omitempty"`
+}
+
+// ScreenshotFormat selects desktop screenshot encoding ("png" or "jpeg").
+type ScreenshotFormat string
+
+// Supported desktop screenshot formats.
+const (
+	ScreenshotFormatPNG  ScreenshotFormat = "png"
+	ScreenshotFormatJPEG ScreenshotFormat = "jpeg"
+)
+
+// ScreenshotOptions configures screenshot encoding format and JPEG quality (30..95).
+type ScreenshotOptions struct {
+	Format  ScreenshotFormat `json:"format,omitempty"`
+	Quality int              `json:"quality,omitempty"`
+}
+
+// ActBatchAction describes one CUA action inside a batched request.
+type ActBatchAction struct {
+	Action    string      `json:"action,omitempty"`
+	Type      string      `json:"type,omitempty"`
+	X         *int        `json:"x,omitempty"`
+	Y         *int        `json:"y,omitempty"`
+	FromX     int         `json:"from_x,omitempty"`
+	FromY     int         `json:"from_y,omitempty"`
+	ToX       int         `json:"to_x,omitempty"`
+	ToY       int         `json:"to_y,omitempty"`
+	Button    MouseButton `json:"button,omitempty"`
+	Direction string      `json:"direction,omitempty"`
+	Clicks    int         `json:"clicks,omitempty"`
+	Text      string      `json:"text,omitempty"`
+	Delay     int         `json:"delay,omitempty"`
+	Key       string      `json:"key,omitempty"`
+	Keys      []string    `json:"keys,omitempty"`
+	Ms        int         `json:"ms,omitempty"`
+	Seconds   float64     `json:"seconds,omitempty"`
+}
+
+// ActBatchOptions configures POST /computers/{id}/act/batch.
+type ActBatchOptions struct {
+	DelayMS    int              `json:"delay_ms,omitempty"`
+	Screenshot bool             `json:"screenshot,omitempty"`
+	Format     ScreenshotFormat `json:"format,omitempty"`
+	Quality    int              `json:"quality,omitempty"`
+}
+
+// ActBatchActionResult is the per-action outcome inside ActBatchResult.
+type ActBatchActionResult struct {
+	Index      int    `json:"index"`
+	Action     string `json:"action"`
+	Status     string `json:"status"`
+	DurationMS int64  `json:"duration_ms"`
+}
+
+// ActBatchResult is the response from POST /computers/{id}/act/batch.
+type ActBatchResult struct {
+	Status                string                 `json:"status"`
+	Completed             int                    `json:"completed"`
+	FailedIndex           *int                   `json:"failed_index,omitempty"`
+	Error                 string                 `json:"error,omitempty"`
+	DurationMS            int64                  `json:"duration_ms"`
+	Results               []ActBatchActionResult `json:"results"`
+	Screenshot            string                 `json:"screenshot,omitempty"`
+	ScreenshotFormat      ScreenshotFormat       `json:"screenshot_format,omitempty"`
+	ScreenshotContentType string                 `json:"screenshot_content_type,omitempty"`
+}
+
+// WorkloadCaps configures unified breathable/static SOMA compute caps for databases and deployments.
+type WorkloadCaps struct {
+	Mode         string `json:"mode,omitempty"`
+	Preset       string `json:"preset,omitempty"`
+	MinCPU       int    `json:"min_cpu,omitempty"`
+	MaxCPU       int    `json:"max_cpu,omitempty"`
+	MinMemoryMB  int    `json:"min_memory_mb,omitempty"`
+	MaxMemoryMB  int    `json:"max_memory_mb,omitempty"`
+	DiskAutosize *bool  `json:"disk_autosize,omitempty"`
+	MinDiskMB    int    `json:"min_disk_mb,omitempty"`
+	MaxDiskMB    int    `json:"max_disk_mb,omitempty"`
+}
+
+// ScaleToZeroPolicy configures SOMA idle sleep / scale-to-zero behavior.
+type ScaleToZeroPolicy struct {
+	Enabled     *bool `json:"enabled,omitempty"`
+	IdleSeconds int   `json:"idle_seconds,omitempty"`
+	AlwaysOn    *bool `json:"always_on,omitempty"`
+}
+
+// DatabaseAutosize configures automatic sizing bounds for SOMA managed databases.
+type DatabaseAutosize struct {
+	Enabled     *bool `json:"enabled,omitempty"`
+	MinCPU      int   `json:"min_cpu,omitempty"`
+	MaxCPU      int   `json:"max_cpu,omitempty"`
+	MinMemoryMB int   `json:"min_memory_mb,omitempty"`
+	MaxMemoryMB int   `json:"max_memory_mb,omitempty"`
+}
+
 // WaitInput is the request body for POST /desktop/wait.
 type WaitInput struct {
-	Seconds float64 `json:"seconds"`
+	Seconds       float64 `json:"seconds,omitempty"`
+	Mode          string  `json:"mode,omitempty"`
+	WaitForChange bool    `json:"wait_for_change,omitempty"`
+	TimeoutMs     int     `json:"timeout_ms,omitempty"`
+	IdleMs        int     `json:"idle_ms,omitempty"`
+	Region        string  `json:"region,omitempty"`
+	Since         *uint64 `json:"since,omitempty"`
+}
+
+// WaitResult is the response from POST /computers/:id/desktop/wait.
+type WaitResult struct {
+	Success       bool    `json:"success"`
+	Mode          string  `json:"mode,omitempty"`
+	Changed       bool    `json:"changed,omitempty"`
+	TimedOut      bool    `json:"timed_out,omitempty"`
+	Seq           *uint64 `json:"seq,omitempty"`
+	WaitedMs      int64   `json:"waited_ms,omitempty"`
+	WaitedSeconds float64 `json:"waited_seconds,omitempty"`
+	Fallback      bool    `json:"fallback,omitempty"`
+}
+
+// ReapplyBrandingResult is the response from POST /computers/:id/desktop/branding/reapply.
+type ReapplyBrandingResult struct {
+	Status     string         `json:"status"`
+	ComputerID string         `json:"computer_id"`
+	Receipt    map[string]any `json:"receipt,omitempty"`
+}
+
+// WallpaperInput is the request body for POST /computers/:id/desktop/wallpaper.
+type WallpaperInput struct {
+	Path string `json:"path"`
 }
 
 // WindowFocusInput is the request body for POST /desktop/window/focus.
@@ -268,14 +494,18 @@ type CursorInfo struct {
 
 // ExecInput is the request body for POST /computers/{id}/exec.
 type ExecInput struct {
-	Command string `json:"command"`
-	Timeout int    `json:"timeout,omitempty"` // seconds
+	Command           string `json:"command"`
+	Timeout           int    `json:"timeout,omitempty"` // seconds
+	AutoWake          *bool  `json:"auto_wake,omitempty"`
+	AutoWakeTimeoutMS int    `json:"auto_wake_timeout_ms,omitempty"`
 }
 
 // ExecPythonInput is the request body for POST /computers/{id}/exec/python.
 type ExecPythonInput struct {
-	Code    string `json:"code"`
-	Timeout int    `json:"timeout,omitempty"` // seconds
+	Code              string `json:"code"`
+	Timeout           int    `json:"timeout,omitempty"` // seconds
+	AutoWake          *bool  `json:"auto_wake,omitempty"`
+	AutoWakeTimeoutMS int    `json:"auto_wake_timeout_ms,omitempty"`
 }
 
 // ExecResult is the response for exec endpoints.
@@ -401,13 +631,43 @@ type CreditTransactionListResponse struct {
 	} `json:"meta"`
 }
 
-// CreditUsage summarises credit consumption for a billing period.
+// CreditUsage is the credit usage settled in a window (GET /credits/usage).
 type CreditUsage struct {
-	PeriodStart    string `json:"period_start"`
-	PeriodEnd      string `json:"period_end"`
-	ComputeCredits int    `json:"compute_credits"`
-	AICredits      int    `json:"ai_credits"`
-	TotalCredits   int    `json:"total_credits"`
+	// Usage is AI model usage by UTC day, provider and model.
+	Usage []CreditUsageRow `json:"usage"`
+	// From is the inclusive start of the window, RFC 3339.
+	From string `json:"from"`
+	// To is the exclusive end of the window, RFC 3339.
+	To string `json:"to"`
+	// TotalCredits is every credit settled in the window.
+	TotalCredits int `json:"total_credits"`
+	// ByFamily splits TotalCredits by resource family: compute, sandboxes,
+	// deployments, databases, storage, forge, ai, network and other. The
+	// values add up to TotalCredits.
+	ByFamily map[string]int `json:"by_family"`
+	// PeriodStart is the same as From.
+	PeriodStart string `json:"period_start"`
+	// PeriodEnd is the same as To.
+	PeriodEnd string `json:"period_end"`
+	// ComputeCredits is ByFamily["compute"]: computers and open computers.
+	// Sandboxes and the other families are not in it.
+	ComputeCredits int `json:"compute_credits"`
+	// AICredits is ByFamily["ai"].
+	AICredits int `json:"ai_credits"`
+}
+
+// CreditUsageRow is AI model usage settled on one UTC day for one provider
+// and model.
+type CreditUsageRow struct {
+	// Day is midnight UTC of the day, RFC 3339.
+	Day           string `json:"day"`
+	Provider      string `json:"provider"`
+	Model         string `json:"model"`
+	CreditsSpent  int    `json:"credits_spent"`
+	InputTokens   int64  `json:"input_tokens"`
+	OutputTokens  int64  `json:"output_tokens"`
+	CostUSDMicros int64  `json:"cost_usd_micros"`
+	CallCount     int64  `json:"call_count"`
 }
 
 // ─── Workspaces ───────────────────────────────────────────────────────────────

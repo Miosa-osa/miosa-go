@@ -43,6 +43,9 @@ type CreateDeploymentInput struct {
 	BuildCommand        string                 `json:"build_command,omitempty"`
 	RunCommand          string                 `json:"run_command,omitempty"`
 	AutoDeploy          *bool                  `json:"auto_deploy,omitempty"`
+	WorkloadCaps        *WorkloadCaps          `json:"workload_caps,omitempty"`
+	Sleep               *ScaleToZeroPolicy     `json:"sleep,omitempty"`
+	ScaleToZero         *ScaleToZeroPolicy     `json:"-"`
 	Metadata            map[string]interface{} `json:"metadata,omitempty"`
 	ExternalWorkspaceID string                 `json:"external_workspace_id,omitempty"`
 	ExternalUserID      string                 `json:"external_user_id,omitempty"`
@@ -54,6 +57,9 @@ type CreateDeploymentInput struct {
 type UpdateDeploymentInput struct {
 	Name                string                 `json:"name,omitempty"`
 	AutoDeploy          *bool                  `json:"auto_deploy,omitempty"`
+	WorkloadCaps        *WorkloadCaps          `json:"workload_caps,omitempty"`
+	Sleep               *ScaleToZeroPolicy     `json:"sleep,omitempty"`
+	ScaleToZero         *ScaleToZeroPolicy     `json:"-"`
 	Metadata            map[string]interface{} `json:"metadata,omitempty"`
 	ExternalWorkspaceID string                 `json:"external_workspace_id,omitempty"`
 	ExternalUserID      string                 `json:"external_user_id,omitempty"`
@@ -221,6 +227,10 @@ func (s *DeploymentsService) Prove(ctx context.Context, deploymentID string) (*D
 
 // Create provisions a new deployment.
 func (s *DeploymentsService) Create(ctx context.Context, input CreateDeploymentInput) (*DeploymentData, error) {
+	if input.Sleep == nil && input.ScaleToZero != nil {
+		input.Sleep = input.ScaleToZero
+	}
+	input.Metadata = mergeWorkloadCapsMetadata(input.Metadata, input.WorkloadCaps)
 	var env apiResponse[DeploymentData]
 	if err := s.client.postJSONIdempotent(ctx, "/deployments", input, &env, idemKey(input.IdempotencyKey)); err != nil {
 		return nil, err
@@ -236,6 +246,10 @@ func (s *DeploymentsService) CreateDockerDeploy(ctx context.Context, input Creat
 
 // Update patches a deployment.
 func (s *DeploymentsService) Update(ctx context.Context, id string, input UpdateDeploymentInput) (*DeploymentData, error) {
+	if input.Sleep == nil && input.ScaleToZero != nil {
+		input.Sleep = input.ScaleToZero
+	}
+	input.Metadata = mergeWorkloadCapsMetadata(input.Metadata, input.WorkloadCaps)
 	var env apiResponse[DeploymentData]
 	if err := s.client.patchJSON(ctx, "/deployments/"+id, input, &env); err != nil {
 		return nil, err

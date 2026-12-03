@@ -30,11 +30,16 @@ func (s *ExecService) base() string {
 
 // Bash runs a shell command synchronously and returns the combined output.
 func (s *ExecService) Bash(ctx context.Context, command string, timeoutSecs ...int) (*ExecResult, error) {
-	const op = "ExecService.Bash"
 	input := ExecInput{Command: command}
 	if len(timeoutSecs) > 0 {
 		input.Timeout = timeoutSecs[0]
 	}
+	return s.Run(ctx, input)
+}
+
+// Run executes a shell command with full ExecInput options (including AutoWake).
+func (s *ExecService) Run(ctx context.Context, input ExecInput) (*ExecResult, error) {
+	const op = "ExecService.Run"
 	var out ExecResult
 	if err := s.client.postJSON(ctx, s.base(), input, &out); err != nil {
 		return nil, fmt.Errorf("%s: %w", op, err)
@@ -44,11 +49,16 @@ func (s *ExecService) Bash(ctx context.Context, command string, timeoutSecs ...i
 
 // Python runs Python code synchronously and returns the combined output.
 func (s *ExecService) Python(ctx context.Context, code string, timeoutSecs ...int) (*ExecResult, error) {
-	const op = "ExecService.Python"
 	input := ExecPythonInput{Code: code}
 	if len(timeoutSecs) > 0 {
 		input.Timeout = timeoutSecs[0]
 	}
+	return s.RunPython(ctx, input)
+}
+
+// RunPython executes Python code with full ExecPythonInput options (including AutoWake).
+func (s *ExecService) RunPython(ctx context.Context, input ExecPythonInput) (*ExecResult, error) {
+	const op = "ExecService.RunPython"
 	var out ExecResult
 	if err := s.client.postJSON(ctx, s.base()+"/python", input, &out); err != nil {
 		return nil, fmt.Errorf("%s: %w", op, err)
