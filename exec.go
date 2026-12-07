@@ -28,9 +28,41 @@ func (s *ExecService) base() string {
 	return fmt.Sprintf("/computers/%s/exec", s.computerID)
 }
 
-// Bash runs a shell command synchronously and returns the combined output.
+const execRequestTimeoutOverhead = 15 * time.Second
+
+func execRequestTimeout(timeoutSecs int, autoWake *bool, autoWakeMS int, explicit time.Duration) time.Duration {
+	if explicit > 0 {
+		return explicit
+	}
+	var derived time.Duration
+	if timeoutSecs > 0 {
+		derived = time.Duration(timeoutSecs)*time.Second + execRequestTimeoutOverhead
+	}
+	if autoWake != nil && *autoWake {
+		wake := 60 * time.Second
+		if autoWakeMS > 0 {
+			wake = time.Duration(autoWakeMS) * time.Millisecond
+		}
+		if derived == 0 {
+			derived = defaultTimeout
+		}
+		derived += wake
+	}
+	return derived
+}
+
+// Bash runs a bash command synchronously and returns the combined output.
 func (s *ExecService) Bash(ctx context.Context, command string, timeoutSecs ...int) (*ExecResult, error) {
-	input := ExecInput{Command: command}
+	input := ExecInput{Command: command, Shell: "bash"}
+	if len(timeoutSecs) > 0 {
+		input.Timeout = timeoutSecs[0]
+	}
+	return s.Run(ctx, input)
+}
+
+// Sh runs a POSIX /bin/sh command synchronously and returns the combined output.
+func (s *ExecService) Sh(ctx context.Context, command string, timeoutSecs ...int) (*ExecResult, error) {
+	input := ExecInput{Command: command, Shell: "sh"}
 	if len(timeoutSecs) > 0 {
 		input.Timeout = timeoutSecs[0]
 	}
@@ -41,7 +73,11 @@ func (s *ExecService) Bash(ctx context.Context, command string, timeoutSecs ...i
 func (s *ExecService) Run(ctx context.Context, input ExecInput) (*ExecResult, error) {
 	const op = "ExecService.Run"
 	var out ExecResult
-	if err := s.client.postJSON(ctx, s.base(), input, &out); err != nil {
+	c := s.client
+	if reqTimeout := execRequestTimeout(input.Timeout, input.AutoWake, input.AutoWakeTimeoutMS, input.RequestTimeout); reqTimeout > 0 {
+		c = c.withMinTimeout(reqTimeout)
+	}
+	if err := c.postJSONIdempotent(ctx, s.base(), input, &out, input.IdempotencyKey); err != nil {
 		return nil, fmt.Errorf("%s: %w", op, err)
 	}
 	return &out, nil
@@ -60,7 +96,11 @@ func (s *ExecService) Python(ctx context.Context, code string, timeoutSecs ...in
 func (s *ExecService) RunPython(ctx context.Context, input ExecPythonInput) (*ExecResult, error) {
 	const op = "ExecService.RunPython"
 	var out ExecResult
-	if err := s.client.postJSON(ctx, s.base()+"/python", input, &out); err != nil {
+	c := s.client
+	if reqTimeout := execRequestTimeout(input.Timeout, input.AutoWake, input.AutoWakeTimeoutMS, input.RequestTimeout); reqTimeout > 0 {
+		c = c.withMinTimeout(reqTimeout)
+	}
+	if err := c.postJSONIdempotent(ctx, s.base()+"/python", input, &out, input.IdempotencyKey); err != nil {
 		return nil, fmt.Errorf("%s: %w", op, err)
 	}
 	return &out, nil

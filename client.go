@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"golang.org/x/net/http2"
@@ -22,7 +23,7 @@ const (
 	defaultBaseURL    = "https://api.miosa.ai/api/v1"
 	defaultTimeout    = 60 * time.Second
 	defaultMaxRetries = 3
-	sdkVersion        = "2.5.0" // x-release-please-version
+	sdkVersion        = "2.7.0" // x-release-please-version
 	// maxRetryHint is the longest server retry hint the client waits out
 	// itself. Longer hints are returned to the caller as the error.
 	maxRetryHint = 30 * time.Second
@@ -34,6 +35,12 @@ type ClientOption func(*Client)
 // WithBaseURL overrides the default API base URL.
 func WithBaseURL(u string) ClientOption {
 	return func(c *Client) { c.baseURL = u }
+}
+
+// WithRegion sets the default compute region (for example "us-east", "us-west",
+// "us-mia", or "us-east-va"). Overrides MIOSA_REGION.
+func WithRegion(region string) ClientOption {
+	return func(c *Client) { c.region = strings.TrimSpace(region) }
 }
 
 // WithHTTPClient replaces the default HTTP client.
@@ -66,6 +73,12 @@ type Client struct {
 	accessToken string
 	// tenant is sent as X-MIOSA-Tenant.
 	tenant string
+	// region is the default compute region inherited by sandbox creates.
+	region string
+	// directHosts tracks sandboxes running on direct regional entry points.
+	directHosts *directHostRegistry
+	// regionalEndpointResolver overrides RegionalEndpoint resolution in tests.
+	regionalEndpointResolver func(region string) string
 	// userAgentSuffix is appended to the default user agent.
 	userAgentSuffix string
 	// userAgentOverride replaces the user agent entirely.
@@ -204,7 +217,8 @@ func NewClient(apiKey string, opts ...ClientOption) *Client {
 			Timeout:   defaultTimeout,
 			Transport: newDefaultTransport(),
 		},
-		maxRetries: defaultMaxRetries,
+		maxRetries:  defaultMaxRetries,
+		directHosts: newDirectHostRegistry(),
 	}
 	if c.apiKey == "" {
 		c.apiKey = os.Getenv("MIOSA_API_KEY")
@@ -217,6 +231,9 @@ func NewClient(apiKey string, opts ...ClientOption) *Client {
 	}
 	if v := os.Getenv("MIOSA_TENANT"); v != "" {
 		c.tenant = v
+	}
+	if v := strings.TrimSpace(os.Getenv("MIOSA_REGION")); v != "" {
+		c.region = v
 	}
 	for _, o := range opts {
 		o(c)
@@ -336,6 +353,53 @@ func (c *Client) AsUser(token string) *Client {
 // (X-MIOSA-Tenant). The credential must belong to it.
 func (c *Client) ForTenant(tenantID string) *Client {
 	return c.With(WithTenant(tenantID))
+}
+
+// Region returns the default compute region configured on this client.
+func (c *Client) Region() string {
+	return c.region
+}
+
+// ForRegion returns a client sharing this transport pool bound to region.
+func (c *Client) ForRegion(region string) *Client {
+	return c.With(WithRegion(region))
+}
+
+func (c *Client) directRegionClient(region string) (*Client, bool) {
+	if c.accessToken != "" || !strings.HasPrefix(c.apiKey, "msk_") {
+		return nil, false
+	}
+	var origin string
+	if c.regionalEndpointResolver != nil {
+		origin = c.regionalEndpointResolver(region)
+	} else {
+		if strings.TrimRight(c.baseURL, "/") != defaultBaseURL {
+			return nil, false
+		}
+		if !SupportsDirectRegion(region) {
+			return nil, false
+		}
+		origin = RegionalEndpoint(region)
+	}
+	base := directAPIBaseURL(origin)
+	if base == "" {
+		return nil, false
+	}
+	return c.directClientAt(base), true
+}
+
+func (c *Client) directClientAt(baseURL string) *Client {
+	cp := *c
+	cp.baseURL = baseURL
+	cp.tenant = ""
+	return &cp
+}
+
+func (c *Client) directSandboxClient(sandboxID string) *Client {
+	if hostBase, ok := c.directHosts.get(sandboxID); ok {
+		return c.directClientAt(hostBase)
+	}
+	return c
 }
 
 // withMinTimeout returns a shallow copy of the client whose HTTP timeout is at

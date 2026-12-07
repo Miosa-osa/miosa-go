@@ -11,7 +11,10 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"time"
 )
+
+const defaultFileTransferTimeout = 5 * time.Minute
 
 // FilesService manages files on a specific computer.
 // When accessed via Client.Files it is unscoped; when accessed via
@@ -66,14 +69,14 @@ func (s *FilesService) UploadReader(ctx context.Context, r io.Reader, filename, 
 		return fmt.Errorf("miosa: failed to close multipart writer: %w", err)
 	}
 
-	return s.client.postMultipart(ctx, s.base()+"/upload", bytes.NewReader(buf.Bytes()), mw.FormDataContentType(), nil)
+	return s.client.withMinTimeout(defaultFileTransferTimeout).postMultipart(ctx, s.base()+"/upload", bytes.NewReader(buf.Bytes()), mw.FormDataContentType(), nil)
 }
 
 // Download retrieves a file from remotePath on the computer and returns its
 // raw bytes. For large files consider using DownloadTo.
 func (s *FilesService) Download(ctx context.Context, remotePath string) ([]byte, error) {
 	q := buildQuery(map[string]string{"path": remotePath})
-	data, _, err := s.client.getRaw(ctx, s.base()+"/download"+q)
+	data, _, err := s.client.withMinTimeout(defaultFileTransferTimeout).getRaw(ctx, s.base()+"/download"+q)
 	return data, err
 }
 
@@ -81,7 +84,7 @@ func (s *FilesService) Download(ctx context.Context, remotePath string) ([]byte,
 // body in memory.
 func (s *FilesService) DownloadTo(ctx context.Context, remotePath string, w io.Writer) error {
 	q := buildQuery(map[string]string{"path": remotePath})
-	resp, err := s.client.do(ctx, "GET", s.base()+"/download"+q, nil)
+	resp, err := s.client.withMinTimeout(defaultFileTransferTimeout).do(ctx, "GET", s.base()+"/download"+q, nil)
 	if err != nil {
 		return err
 	}

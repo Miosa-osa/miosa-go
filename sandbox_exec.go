@@ -26,7 +26,7 @@ type ExecSandboxInput struct {
 	// Command is required.
 	Command string `json:"command"`
 	// TimeoutSeconds is 1 to 86400. Zero sends none and the server applies its
-	// default (30 s on the fast lane, an hour otherwise).
+	// default (30 s on direct regional sandboxes, an hour otherwise).
 	TimeoutSeconds int `json:"timeout,omitempty"`
 	// Cwd is an absolute working directory that must exist in the guest.
 	Cwd string `json:"cwd,omitempty"`
@@ -69,6 +69,23 @@ type SandboxExecResult struct {
 	DurationMS int64 `json:"duration_ms,omitempty"`
 }
 
+type execResultResponse struct {
+	Data SandboxExecResult
+}
+
+func (r *execResultResponse) UnmarshalJSON(data []byte) error {
+	var envelope struct {
+		Data json.RawMessage `json:"data"`
+	}
+	if err := json.Unmarshal(data, &envelope); err != nil {
+		return err
+	}
+	if len(envelope.Data) > 0 && string(envelope.Data) != "null" {
+		return json.Unmarshal(envelope.Data, &r.Data)
+	}
+	return json.Unmarshal(data, &r.Data)
+}
+
 // Exec runs a command in a running sandbox and waits for it. A sandbox that is
 // still starting is refused with a retryable *ResourceStartingError unless
 // WaitForReady is set. The scope is sandboxes:exec.
@@ -76,8 +93,8 @@ func (s *SandboxesService) Exec(ctx context.Context, id string, in ExecSandboxIn
 	if err := in.Validate(); err != nil {
 		return nil, err
 	}
-	var out apiResponse[SandboxExecResult]
-	if err := s.client.postJSON(ctx, "/sandboxes/"+url.PathEscape(id)+"/exec", in, &out); err != nil {
+	var out execResultResponse
+	if err := s.client.directSandboxClient(id).postJSON(ctx, "/sandboxes/"+url.PathEscape(id)+"/exec", in, &out); err != nil {
 		return nil, err
 	}
 	return &out.Data, nil
@@ -126,7 +143,7 @@ func (s *SandboxesService) ExecStream(ctx context.Context, id string, in ExecSan
 	if err := in.Validate(); err != nil {
 		return nil, err
 	}
-	resp, err := s.client.withoutTimeout().doWithHeaders(ctx, http.MethodPost, "/sandboxes/"+url.PathEscape(id)+"/exec/stream",
+	resp, err := s.client.directSandboxClient(id).withoutTimeout().doWithHeaders(ctx, http.MethodPost, "/sandboxes/"+url.PathEscape(id)+"/exec/stream",
 		jsonReader(in), map[string]string{"Accept": "text/event-stream"})
 	if err != nil {
 		return nil, err

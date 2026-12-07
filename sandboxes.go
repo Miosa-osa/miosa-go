@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -146,6 +147,8 @@ type Sandbox struct {
 	Slug                string                   `json:"slug"`
 	State               string                   `json:"state"`
 	TemplateID          string                   `json:"template_id"`
+	Region              string                   `json:"region,omitempty"`
+	RunnerURL           string                   `json:"runner_url,omitempty"`
 	Size                ComputerSize             `json:"size"`
 	CPUTier             CPUTier                  `json:"cpu_tier,omitempty"`
 	VCPUs               int                      `json:"vcpus,omitempty"`
@@ -377,6 +380,13 @@ func (s *SandboxesService) Create(ctx context.Context, input CreateSandboxInput)
 // CreateDetailed is Create that also returns the response headers' data: how a
 // ?wait=N create ended, and which organization was billed.
 func (s *SandboxesService) CreateDetailed(ctx context.Context, input CreateSandboxInput) (*CreateSandboxResult, error) {
+	if input.Region == "" && s.client.region != "" {
+		input.Region = s.client.region
+	}
+	if res, handled, err := s.tryCreateDirectRegional(ctx, input); handled {
+		return res, err
+	}
+
 	template := input.TemplateID
 	if template == "" {
 		template = input.Template
@@ -680,7 +690,94 @@ func resolveSandboxSize(input CreateSandboxInput) (ComputerSize, error) {
 
 // Delete permanently destroys a native sandbox.
 func (s *SandboxesService) Delete(ctx context.Context, id string) error {
-	return s.client.deleteJSON(ctx, "/sandboxes/"+id, nil)
+	err := s.client.directSandboxClient(id).deleteJSON(ctx, "/sandboxes/"+id, nil)
+	s.client.directHosts.delete(id)
+	return err
+}
+
+func (s *SandboxesService) tryCreateDirectRegional(ctx context.Context, input CreateSandboxInput) (*CreateSandboxResult, bool, error) {
+	if !isDirectRegionalCreateEligible(input) {
+		return nil, false, nil
+	}
+	targetRegion := input.Region
+	if targetRegion == "" {
+		targetRegion = DefaultDirectRegion
+	}
+	regionClient, ok := s.client.directRegionClient(targetRegion)
+	if !ok {
+		return nil, false, nil
+	}
+	directBody := map[string]any{"persistent": false, "size": "xs"}
+	if input.TimeoutSec > 0 {
+		directBody["timeout_sec"] = input.TimeoutSec
+	}
+	headers := map[string]string{}
+	if input.IdempotencyKey != "" {
+		headers["Idempotency-Key"] = input.IdempotencyKey
+	}
+	var directResp sandboxResponse
+	_, _, err := regionClient.sendJSONResponse(ctx, http.MethodPost, "/sandboxes", directBody, &directResp, headers)
+	if err != nil {
+		if shouldFallbackFromDirectError(err) {
+			return nil, false, nil
+		}
+		return nil, true, err
+	}
+	sb := directResp.Data
+	if sb.State == "" {
+		sb.State = "running"
+	}
+	sb.Ready = true
+	sb.Persistent = false
+	sb.Region = targetRegion
+	hostOrigin := sb.RunnerURL
+	if hostOrigin == "" {
+		hostOrigin = strings.TrimSuffix(regionClient.baseURL, "/api/v1")
+	}
+	s.client.directHosts.set(sb.ID, directAPIBaseURL(hostOrigin))
+	return &CreateSandboxResult{Sandbox: &sb}, true, nil
+}
+
+func isDirectRegionalCreateEligible(in CreateSandboxInput) bool {
+	if in.Persistent == nil || *in.Persistent {
+		return false
+	}
+	if in.Size != "" && in.Size != SizeXS {
+		return false
+	}
+	if in.Runtime != "" && in.Runtime != "soma" && in.Runtime != "auto" {
+		return false
+	}
+	if in.Name != "" || in.TemplateID != "" || in.Template != "" || in.Image != "" || in.SnapshotID != "" ||
+		in.CPUTier != "" || in.DedicatedVCPU != nil || in.VCPUs != 0 || in.MemoryGiB != 0 ||
+		in.AutoWake != nil || in.IdleTimeoutSec != 0 || in.CPUCount != 0 || in.MemoryMB != 0 ||
+		in.DiskSizeMB != 0 || in.AlwaysOn || in.AllowProvision != nil ||
+		in.WorkspaceID != "" || in.WorkspaceSlug != "" || in.WorkspaceName != "" ||
+		in.ProjectID != "" || in.ProjectSlug != "" || in.ProjectName != "" ||
+		in.ExternalWorkspaceID != "" || in.ExternalUserID != "" || in.ExternalProjectID != "" ||
+		in.Expires != "" || in.ExpiresAt != "" || in.Environment != "" || in.EnvironmentID != "" ||
+		in.NoEnv || in.SetupFile != "" || in.BillTo != "" || in.WaitSeconds != 0 || in.WaitForReady ||
+		len(in.Metadata) > 0 || len(in.Env) > 0 || len(in.Tags) > 0 {
+		return false
+	}
+	return true
+}
+
+func shouldFallbackFromDirectError(err error) bool {
+	apiErr := AsMiosaError(err)
+	if apiErr == nil {
+		return false
+	}
+	if apiErr.Code == "RUNNER_UNSUPPORTED_REQUEST" {
+		return true
+	}
+	if apiErr.StatusCode == http.StatusUnauthorized || apiErr.StatusCode == http.StatusForbidden {
+		return true
+	}
+	if apiErr.StatusCode == http.StatusConflict && apiErr.Code == "egress_unavailable" {
+		return true
+	}
+	return false
 }
 
 // Deploy publishes a sandbox using the default MIOSA Deploy path unless DeploymentType is set.

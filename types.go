@@ -1,6 +1,9 @@
 package miosa
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"time"
+)
 
 // ─── Computers ───────────────────────────────────────────────────────────────
 
@@ -495,9 +498,14 @@ type CursorInfo struct {
 // ExecInput is the request body for POST /computers/{id}/exec.
 type ExecInput struct {
 	Command           string `json:"command"`
+	Shell             string `json:"shell,omitempty"`
 	Timeout           int    `json:"timeout,omitempty"` // seconds
 	AutoWake          *bool  `json:"auto_wake,omitempty"`
 	AutoWakeTimeoutMS int    `json:"auto_wake_timeout_ms,omitempty"`
+	// RequestTimeout overrides the HTTP client timeout for this call.
+	RequestTimeout time.Duration `json:"-"`
+	// IdempotencyKey sets the Idempotency-Key header so dropped connections can retry safely.
+	IdempotencyKey string `json:"-"`
 }
 
 // ExecPythonInput is the request body for POST /computers/{id}/exec/python.
@@ -506,6 +514,10 @@ type ExecPythonInput struct {
 	Timeout           int    `json:"timeout,omitempty"` // seconds
 	AutoWake          *bool  `json:"auto_wake,omitempty"`
 	AutoWakeTimeoutMS int    `json:"auto_wake_timeout_ms,omitempty"`
+	// RequestTimeout overrides the HTTP client timeout for this call.
+	RequestTimeout time.Duration `json:"-"`
+	// IdempotencyKey sets the Idempotency-Key header so dropped connections can retry safely.
+	IdempotencyKey string `json:"-"`
 }
 
 // ExecResult is the response for exec endpoints.

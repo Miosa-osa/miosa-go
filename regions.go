@@ -12,12 +12,17 @@ type RegionsService struct {
 
 // RegionData is the API representation of a datacenter region.
 type RegionData struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Slug      string `json:"slug"`
-	Country   string `json:"country"`
-	City      string `json:"city"`
-	Available bool   `json:"available"`
+	ID              string `json:"id"`
+	Name            string `json:"name"`
+	Label           string `json:"label,omitempty"`
+	Location        string `json:"location,omitempty"`
+	Slug            string `json:"slug"`
+	Country         string `json:"country"`
+	City            string `json:"city"`
+	Endpoint        string `json:"endpoint,omitempty"`
+	ControlPlaneURL string `json:"control_plane_url,omitempty"`
+	DirectSupported bool   `json:"direct_supported,omitempty"`
+	Available       bool   `json:"available"`
 }
 
 // RegionListResponse wraps GET /compute/regions.
